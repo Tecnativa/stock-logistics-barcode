@@ -14,6 +14,7 @@
         "security/ir.access.csv",
         "data/stock_barcodes_action_data.xml",
         "views/stock_capture_session_views.xml",
+        "views/stock_capture_profile_views.xml",
         "views/stock_barcodes_action_views.xml",
         "views/stock_picking_views.xml",
         "views/stock_picking_type_views.xml",

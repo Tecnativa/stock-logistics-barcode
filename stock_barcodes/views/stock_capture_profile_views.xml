@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 Tecnativa - Carlos Dauden
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html). -->
+<odoo>
+    <record id="stock_capture_profile_view_form" model="ir.ui.view">
+        <field name="model">stock.capture.profile</field>
+        <field name="inherit_id" ref="stock_capture.stock_capture_profile_view_form" />
+        <field name="arch" type="xml">
+            <field name="show_detailed_operations" position="after">
+                <field name="cards_on_wide_screens" />
+            </field>
+        </field>
+    </record>
+</odoo>

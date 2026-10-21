@@ -1,6 +1,7 @@
 # Copyright 2026 Tecnativa - Carlos Dauden
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
-from odoo import models
+from odoo import api, models
+from odoo.tools.safe_eval import safe_eval
 
 
 class StockCaptureSession(models.TransientModel):
@@ -20,12 +21,35 @@ class StockCaptureSession(models.TransientModel):
         action = self.env["ir.actions.actions"]._for_xml_id(
             "stock_barcodes.action_capture_session"
         )
+        context = action.get("context") or {}
+        if isinstance(context, str):
+            context = safe_eval(context)
         action.update(
             name=self.document_name,
             res_id=self.id,
             views=[(action["view_id"][0] if action.get("view_id") else False, "form")],
+            context=dict(
+                context, stock_barcodes_cards=self.profile_id.cards_on_wide_screens
+            ),
         )
         return action
+
+    @api.model
+    def _get_view_cache_key(self, view_id=None, view_type="form", **options):
+        key = super()._get_view_cache_key(view_id, view_type, **options)
+        return key + (bool(self.env.context.get("stock_barcodes_cards")),)
+
+    @api.model
+    def _get_view(self, view_id=None, view_type="form", **options):
+        """Pending operations as cards on wide screens too when the profile
+        asks for it: the table otherwise"""
+        arch, view = super()._get_view(view_id, view_type, **options)
+        if view_type == "form" and self.env.context.get("stock_barcodes_cards"):
+            for node in arch.xpath(
+                "//field[@name='card_move_ids' or @name='card_line_ids']"
+            ):
+                node.set("mode", "kanban")
+        return arch, view
 
     def _capture_after_validate(self):
         """Back to the transfers of the operation type ready to read"""
