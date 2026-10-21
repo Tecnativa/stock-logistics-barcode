@@ -1,4 +1,57 @@
+// Touch targets: 44px at least (handhelds and touch racks), no more
+$o-stock-barcodes-touch: 2.75rem;
+
 .o_stock_barcodes_form {
+    .o_form_statusbar .btn,
+    .o_stock_barcodes_document .btn,
+    .o_stock_barcodes_toolbar .btn,
+    .o_stock_barcodes_values .btn,
+    .o_stock_barcodes_confirm .btn,
+    .o_stock_barcodes_cards .btn,
+    .btn_numeric_step {
+        align-items: center;
+        display: inline-flex;
+        justify-content: center;
+        min-height: $o-stock-barcodes-touch;
+        min-width: $o-stock-barcodes-touch;
+    }
+    .o_stock_barcodes_input,
+    .o_stock_barcodes_values .o_input {
+        min-height: $o-stock-barcodes-touch;
+    }
+    // The +/- stay next to the quantity on wide screens
+    .widget_numeric_step {
+        max-width: 20rem;
+        .o_input {
+            text-align: center;
+        }
+    }
+    // Link buttons of the values and cards (also those of the extensions)
+    // look like buttons; cleaning ones in orange as in 18.0
+    .o_stock_barcodes_values .btn-link,
+    .o_stock_barcodes_cards .btn-link {
+        background-color: $gray-200;
+        &[name^="action_clean"] {
+            background-color: $warning;
+            color: $white;
+        }
+    }
+    .o_stock_barcodes_values .o_row {
+        gap: 0.25rem;
+    }
+    .o_stock_barcodes_card .ms-auto {
+        display: flex;
+        gap: 0.25rem;
+    }
+    @include media-breakpoint-down(md) {
+        .o_stock_barcodes_document,
+        .o_stock_barcodes_values {
+            padding: 0.25rem 0.5rem;
+        }
+        .o_stock_barcodes_band_step {
+            font-size: 1.1rem;
+        }
+    }
     // The look of the 18.0 screens: document band in the brand color, light
     // reading area, full width cards with a shadow
     .o_stock_barcodes_document {
@@ -35,6 +88,7 @@
             flex-basis: 100%;
             margin-bottom: 0.5rem;
             // Guided mode: the operation to capture now, first and highlighted
+            &.o_stock_barcodes_card_current,
             &:has(.o_stock_barcodes_card_current) {
                 border: 2px solid $o-community-color;
                 border-left-width: 0.4rem;
@@ -54,10 +108,6 @@
         gap: 0.25rem;
         align-items: center;
         margin-bottom: 0.5rem;
-        .btn {
-            min-height: 2.5rem;
-            min-width: 2.75rem;
-        }
         .o_stock_barcodes_count {
             margin-left: auto;
         }
