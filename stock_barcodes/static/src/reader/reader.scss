@@ -16,12 +16,16 @@
         border-radius: $border-radius;
         padding: 0.5rem;
     }
-    // Guided mode: the operation to capture now, as the 18.0 todo card
-    .o_stock_barcodes_cards.o_stock_barcodes_guided
-        .o_kanban_renderer
-        .o_kanban_record {
-        background-color: #fff3cd;
-        border-left: 0.35rem solid $o-community-color;
+    // What the screen waits for, centered in the band as in 18.0
+    .o_stock_barcodes_band_step {
+        display: block;
+        font-size: 1.25rem;
+        font-weight: bold;
+        margin-top: 0.25rem;
+        text-align: center;
+    }
+    .o_stock_barcodes_reader .o_stock_barcodes_step {
+        display: none;
     }
     .o_stock_barcodes_cards .o_kanban_renderer {
         --KanbanRecord-width: 100%;
@@ -30,6 +34,11 @@
             box-shadow: rgba(0, 0, 0, 0.2) 0 3px 8px;
             flex-basis: 100%;
             margin-bottom: 0.5rem;
+            // Guided mode: the operation to capture now, first and highlighted
+            &:has(.o_stock_barcodes_card_current) {
+                border: 2px solid $o-community-color;
+                border-left-width: 0.4rem;
+            }
         }
     }
     .o_stock_barcodes_reader {
@@ -45,6 +54,10 @@
         gap: 0.25rem;
         align-items: center;
         margin-bottom: 0.5rem;
+        .btn {
+            min-height: 2.5rem;
+            min-width: 2.75rem;
+        }
         .o_stock_barcodes_count {
             margin-left: auto;
         }

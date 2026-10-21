@@ -1,28 +1,20 @@
 # Copyright 2026 Tecnativa - Carlos Dauden
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
-from odoo import api, fields, models
+from odoo import models
 
 
 class StockCaptureSession(models.TransientModel):
     _inherit = "stock.capture.session"
 
-    guided_line_ids = fields.Many2many(
-        comodel_name="stock.move.line",
-        compute="_compute_guided_cards",
-        string="Current Detailed Operation",
-    )
-    guided_move_ids = fields.Many2many(
-        comodel_name="stock.move",
-        compute="_compute_guided_cards",
-        string="Current Operation",
-    )
-
-    @api.depends("guided", "card_line_id", "card_move_id")
-    def _compute_guided_cards(self):
-        """The current card shown on top in guided mode"""
-        for session in self:
-            session.guided_line_ids = session.guided and session.card_line_id
-            session.guided_move_ids = session.guided and session.card_move_id
+    def _compute_cards(self):
+        """In guided mode the current card comes first, highlighted"""
+        res = super()._compute_cards()
+        for session in self.filtered("guided"):
+            if session.card_line_id in session.card_line_ids:
+                session.card_line_ids = session.card_line_id | session.card_line_ids
+            if session.card_move_id in session.card_move_ids:
+                session.card_move_ids = session.card_move_id | session.card_move_ids
+        return res
 
     def _capture_action(self):
         action = self.env["ir.actions.actions"]._for_xml_id(

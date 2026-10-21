@@ -81,116 +81,14 @@
                             invisible="not note"
                             class="o_stock_barcodes_note"
                         />
+                        <field
+                            name="step_message"
+                            readonly="1"
+                            invisible="not step_message"
+                            class="o_stock_barcodes_band_step"
+                        />
                     </div>
                     <widget name="stock_barcodes_reader" />
-                    <!-- Guided mode: the operation to capture now -->
-                    <field
-                        name="guided_line_ids"
-                        nolabel="1"
-                        readonly="1"
-                        invisible="not guided_line_ids"
-                        context="{'capture_session_id': id}"
-                        class="o_stock_barcodes_cards o_stock_barcodes_guided"
-                    >
-                        <kanban create="0" class="o_stock_barcodes_card_kanban">
-                            <field name="picked" />
-                            <field name="capture_card_pending" />
-                            <templates>
-                                <t t-name="card">
-                                    <div class="o_stock_barcodes_card">
-                                        <div class="text-muted">
-                                            <field name="location_id" />
-                                            <span> → </span>
-                                            <field name="location_dest_id" />
-                                        </div>
-                                        <field name="product_id" class="fw-bold fs-5" />
-                                        <div>
-                                            <field
-                                                name="lot_id"
-                                                groups="stock.group_production_lot"
-                                            />
-                                            <field
-                                                name="package_id"
-                                                groups="stock.group_tracking_lot"
-                                            />
-                                        </div>
-                                        <div class="d-flex align-items-center gap-1">
-                                            <span class="o_stock_barcodes_captured">
-                                                <field name="capture_card_captured" />
-                                            </span>
-                                            <span>/</span>
-                                            <field name="capture_card_quantity" />
-                                            <field
-                                                name="uom_id"
-                                                groups="uom.group_uom"
-                                            />
-                                            <button
-                                                name="action_capture_card_remaining"
-                                                type="object"
-                                                title="Capture what is reserved"
-                                                class="btn btn-primary ms-auto"
-                                                invisible="picked"
-                                            >
-                                                <t
-                                                    t-out="record.capture_card_pending.value"
-                                                />
-                                            </button>
-                                        </div>
-                                    </div>
-                                </t>
-                            </templates>
-                        </kanban>
-                    </field>
-                    <field
-                        name="guided_move_ids"
-                        nolabel="1"
-                        readonly="1"
-                        invisible="not guided_move_ids"
-                        context="{'capture_session_id': id}"
-                        class="o_stock_barcodes_cards o_stock_barcodes_guided"
-                    >
-                        <kanban create="0" class="o_stock_barcodes_card_kanban">
-                            <field name="capture_state" />
-                            <field name="capture_pending_quantity" />
-                            <templates>
-                                <t t-name="card">
-                                    <div class="o_stock_barcodes_card">
-                                        <div class="text-muted">
-                                            <field name="location_id" />
-                                            <span> → </span>
-                                            <field name="location_dest_id" />
-                                        </div>
-                                        <field name="product_id" class="fw-bold fs-5" />
-                                        <div>
-                                            <field name="capture_lot_names" />
-                                        </div>
-                                        <div class="d-flex align-items-center gap-1">
-                                            <span class="o_stock_barcodes_captured">
-                                                <field name="captured_quantity" />
-                                            </span>
-                                            <span>/</span>
-                                            <field name="product_uom_qty" />
-                                            <field
-                                                name="uom_id"
-                                                groups="uom.group_uom"
-                                            />
-                                            <button
-                                                name="action_capture_remaining"
-                                                type="object"
-                                                title="Capture what is left"
-                                                class="btn btn-primary ms-auto"
-                                                invisible="capture_state == 'captured'"
-                                            >
-                                                <t
-                                                    t-out="record.capture_pending_quantity.value"
-                                                />
-                                            </button>
-                                        </div>
-                                    </div>
-                                </t>
-                            </templates>
-                        </kanban>
-                    </field>
                     <div class="o_stock_barcodes_toolbar">
                         <button
                             name="action_manual_entry"
@@ -213,14 +111,14 @@
                             type="object"
                             icon="backspace"
                             title="Clean"
-                            class="btn btn-secondary"
+                            class="btn btn-warning"
                         />
                         <button
                             name="action_product_info"
                             type="object"
                             icon="info"
                             title="Product information"
-                            class="btn btn-secondary"
+                            class="btn btn-info"
                             invisible="not product_id"
                         />
                         <button
@@ -246,7 +144,7 @@
                             type="object"
                             icon="chevron_left"
                             title="Previous"
-                            class="btn btn-secondary"
+                            class="btn btn-primary"
                             invisible="not guided"
                         />
                         <button
@@ -254,7 +152,7 @@
                             type="object"
                             icon="chevron_right"
                             title="Next"
-                            class="btn btn-secondary"
+                            class="btn btn-primary"
                             invisible="not guided"
                         />
                         <button
@@ -281,176 +179,184 @@
                         invisible="not show_form_scan and not manual_entry"
                     >
                         <group>
-                            <label
-                                for="location_id"
-                                invisible="capture_kind in ('incoming', 'inventory')"
-                            />
-                            <label
-                                for="location_id"
-                                string="Location"
-                                invisible="capture_kind != 'inventory'"
-                            />
-                            <div class="o_row" invisible="capture_kind == 'incoming'">
+                            <group name="values_source">
+                                <label
+                                    for="location_id"
+                                    invisible="capture_kind in ('incoming', 'inventory')"
+                                />
+                                <label
+                                    for="location_id"
+                                    string="Location"
+                                    invisible="capture_kind != 'inventory'"
+                                />
+                                <div
+                                    class="o_row"
+                                    invisible="capture_kind == 'incoming'"
+                                >
+                                    <field
+                                        name="location_id"
+                                        readonly="not manual_entry"
+                                        options="{'no_create': True}"
+                                    />
+                                    <button
+                                        name="action_select_location"
+                                        type="object"
+                                        icon="location_on"
+                                        title="Select a location with stock"
+                                        class="btn btn-sm btn-info"
+                                        invisible="location_stock_count &lt; 2"
+                                        context="{'capture_location_field': 'location_id', 'capture_location_reverse': False}"
+                                    />
+                                </div>
                                 <field
-                                    name="location_id"
+                                    name="product_id"
                                     readonly="not manual_entry"
                                     options="{'no_create': True}"
                                 />
-                                <button
-                                    name="action_select_location"
-                                    type="object"
-                                    icon="location_on"
-                                    title="Select a location with stock"
-                                    class="btn btn-link"
-                                    invisible="location_stock_count &lt; 2"
-                                    context="{'capture_location_field': 'location_id', 'capture_location_reverse': False}"
-                                />
-                            </div>
-                            <field
-                                name="product_id"
-                                readonly="not manual_entry"
-                                options="{'no_create': True}"
-                            />
-                            <field
-                                name="packaging_id"
-                                readonly="not manual_entry"
-                                invisible="not packaging_id and not manual_entry"
-                                domain="[('product_id', '=', product_id)]"
-                                options="{'no_create': True}"
-                            />
-                            <field
-                                name="lot_id"
-                                readonly="not manual_entry"
-                                invisible="not product_tracking"
-                                domain="[('product_id', '=', product_id)]"
-                                options="{'no_create': True}"
-                                groups="stock.group_production_lot"
-                            />
-                            <field
-                                name="lot_name"
-                                readonly="not manual_entry"
-                                invisible="not product_tracking or lot_id"
-                                groups="stock.group_production_lot"
-                            />
-                            <field
-                                name="package_id"
-                                readonly="not manual_entry"
-                                invisible="capture_kind == 'incoming'"
-                                options="{'no_create': True}"
-                                groups="stock.group_tracking_lot"
-                            />
-                            <label
-                                for="result_package_id"
-                                invisible="capture_kind == 'inventory'"
-                                groups="stock.group_tracking_lot"
-                            />
-                            <div
-                                class="o_row"
-                                invisible="capture_kind == 'inventory'"
-                                groups="stock.group_tracking_lot"
-                            >
                                 <field
-                                    name="result_package_id"
+                                    name="packaging_id"
                                     readonly="not manual_entry"
+                                    invisible="not packaging_id and not manual_entry"
+                                    domain="[('product_id', '=', product_id)]"
                                     options="{'no_create': True}"
                                 />
-                                <button
-                                    name="action_create_package"
-                                    type="object"
-                                    icon="add"
-                                    title="New package"
-                                    class="btn btn-link"
-                                />
-                                <button
-                                    name="action_toggle_keep_result_package"
-                                    type="object"
-                                    icon="lock"
-                                    title="Keep the package for the next readings"
-                                    class="btn btn-link"
-                                    invisible="keep_result_package"
-                                />
-                                <button
-                                    name="action_toggle_keep_result_package"
-                                    type="object"
-                                    icon="lock"
-                                    title="The package is kept for the next readings"
-                                    class="btn btn-link text-success"
-                                    invisible="not keep_result_package"
-                                />
-                            </div>
-                            <field
-                                name="owner_id"
-                                readonly="not manual_entry"
-                                invisible="not show_owner"
-                                options="{'no_create': True}"
-                            />
-                            <label
-                                for="location_dest_id"
-                                invisible="capture_kind in ('outgoing', 'inventory')"
-                            />
-                            <div
-                                class="o_row"
-                                invisible="capture_kind in ('outgoing', 'inventory')"
-                            >
                                 <field
-                                    name="location_dest_id"
+                                    name="lot_id"
                                     readonly="not manual_entry"
+                                    invisible="not product_tracking"
+                                    domain="[('product_id', '=', product_id)]"
+                                    options="{'no_create': True}"
+                                    groups="stock.group_production_lot"
+                                />
+                                <field
+                                    name="lot_name"
+                                    readonly="not manual_entry"
+                                    invisible="not product_tracking or lot_id"
+                                    groups="stock.group_production_lot"
+                                />
+                                <field
+                                    name="package_id"
+                                    readonly="not manual_entry"
+                                    invisible="capture_kind == 'incoming'"
+                                    options="{'no_create': True}"
+                                    groups="stock.group_tracking_lot"
+                                />
+                                <label
+                                    for="result_package_id"
+                                    invisible="capture_kind == 'inventory'"
+                                    groups="stock.group_tracking_lot"
+                                />
+                                <div
+                                    class="o_row"
+                                    invisible="capture_kind == 'inventory'"
+                                    groups="stock.group_tracking_lot"
+                                >
+                                    <field
+                                        name="result_package_id"
+                                        readonly="not manual_entry"
+                                        options="{'no_create': True}"
+                                    />
+                                    <button
+                                        name="action_create_package"
+                                        type="object"
+                                        icon="add"
+                                        title="New package"
+                                        class="btn btn-sm btn-secondary"
+                                    />
+                                    <button
+                                        name="action_toggle_keep_result_package"
+                                        type="object"
+                                        icon="lock"
+                                        title="Keep the package for the next readings"
+                                        class="btn btn-sm btn-secondary"
+                                        invisible="keep_result_package"
+                                    />
+                                    <button
+                                        name="action_toggle_keep_result_package"
+                                        type="object"
+                                        icon="lock"
+                                        title="The package is kept for the next readings"
+                                        class="btn btn-sm btn-success"
+                                        invisible="not keep_result_package"
+                                    />
+                                </div>
+                                <field
+                                    name="owner_id"
+                                    readonly="not manual_entry"
+                                    invisible="not show_owner"
                                     options="{'no_create': True}"
                                 />
-                                <button
-                                    name="action_select_location"
-                                    type="object"
-                                    icon="location_on"
-                                    title="Select a location with stock"
-                                    class="btn btn-link"
-                                    invisible="location_stock_count &lt; 2"
-                                    context="{'capture_location_field': 'location_dest_id', 'capture_location_reverse': True}"
+                            </group>
+                            <group name="values_destination">
+                                <label
+                                    for="location_dest_id"
+                                    invisible="capture_kind in ('outgoing', 'inventory')"
                                 />
-                            </div>
-                            <label for="quantity" />
-                            <div class="o_row">
+                                <div
+                                    class="o_row"
+                                    invisible="capture_kind in ('outgoing', 'inventory')"
+                                >
+                                    <field
+                                        name="location_dest_id"
+                                        readonly="not manual_entry"
+                                        options="{'no_create': True}"
+                                    />
+                                    <button
+                                        name="action_select_location"
+                                        type="object"
+                                        icon="location_on"
+                                        title="Select a location with stock"
+                                        class="btn btn-sm btn-info"
+                                        invisible="location_stock_count &lt; 2"
+                                        context="{'capture_location_field': 'location_dest_id', 'capture_location_reverse': True}"
+                                    />
+                                </div>
+                                <label for="quantity" />
+                                <div class="o_row">
+                                    <field
+                                        name="quantity"
+                                        widget="numeric_step"
+                                        readonly="not manual_entry and not manual_quantity and not manual_confirm"
+                                    />
+                                    <field
+                                        name="uom_id"
+                                        readonly="not manual_entry"
+                                        options="{'no_create': True, 'no_open': True}"
+                                        groups="uom.group_uom"
+                                    />
+                                </div>
                                 <field
-                                    name="quantity"
-                                    widget="numeric_step"
-                                    readonly="not manual_entry and not manual_quantity and not manual_confirm"
+                                    name="product_outgoing_qty"
+                                    string="To Deliver"
+                                    invisible="capture_kind != 'incoming' or not product_outgoing_qty"
                                 />
                                 <field
-                                    name="uom_id"
-                                    readonly="not manual_entry"
-                                    options="{'no_create': True, 'no_open': True}"
-                                    groups="uom.group_uom"
+                                    name="product_available"
+                                    string="In Stock"
+                                    invisible="not show_stock or not product_id"
                                 />
-                            </div>
-                            <field
-                                name="product_outgoing_qty"
-                                string="To Deliver"
-                                invisible="capture_kind != 'incoming' or not product_outgoing_qty"
-                            />
-                            <field
-                                name="product_available"
-                                string="In Stock"
-                                invisible="not show_stock or not product_id"
-                            />
-                            <label
-                                for="product_captured"
-                                string="Captured / Demand"
-                                invisible="not product_id or capture_kind == 'inventory'"
-                            />
-                            <div
-                                class="o_row"
-                                invisible="not product_id or capture_kind == 'inventory'"
-                            >
-                                <field name="product_captured" nolabel="1" />
-                                <span>/</span>
-                                <field name="product_demand" nolabel="1" />
-                            </div>
+                                <label
+                                    for="product_captured"
+                                    string="Captured / Demand"
+                                    invisible="not product_id or capture_kind == 'inventory'"
+                                />
+                                <div
+                                    class="o_row"
+                                    invisible="not product_id or capture_kind == 'inventory'"
+                                >
+                                    <field name="product_captured" nolabel="1" />
+                                    <span>/</span>
+                                    <field name="product_demand" nolabel="1" />
+                                </div>
+                            </group>
                         </group>
                         <div class="o_stock_barcodes_confirm">
                             <button
                                 name="action_confirm"
                                 type="object"
                                 string="Confirm"
-                                class="btn-primary"
+                                icon="check"
+                                class="btn-success btn-lg"
                                 invisible="not manual_entry and not manual_confirm"
                             />
                             <button
@@ -473,13 +379,14 @@
                         <kanban create="0" class="o_stock_barcodes_card_kanban">
                             <field name="capture_state" />
                             <field name="capture_state_color" />
+                            <field name="capture_card_current" />
                             <field name="capture_pending_quantity" />
                             <field name="uom_id" />
                             <templates>
                                 <t t-name="card">
                                     <div
                                         class="o_stock_barcodes_card"
-                                        t-attf-class="oe_kanban_color_{{record.capture_state_color.raw_value}}"
+                                        t-attf-class="oe_kanban_color_{{record.capture_state_color.raw_value}} {{record.capture_card_current.raw_value ? 'o_stock_barcodes_card_current' : ''}}"
                                     >
                                         <a
                                             name="action_capture_card_select"
@@ -567,11 +474,12 @@
                             <field name="picked" />
                             <field name="uom_id" />
                             <field name="capture_card_pending" />
+                            <field name="capture_card_current" />
                             <templates>
                                 <t t-name="card">
                                     <div
                                         class="o_stock_barcodes_card"
-                                        t-attf-class="oe_kanban_color_{{record.picked.raw_value ? 10 : 1}}"
+                                        t-attf-class="oe_kanban_color_{{record.picked.raw_value ? 10 : 1}} {{record.capture_card_current.raw_value ? 'o_stock_barcodes_card_current' : ''}}"
                                     >
                                         <a
                                             name="action_capture_card_select"
