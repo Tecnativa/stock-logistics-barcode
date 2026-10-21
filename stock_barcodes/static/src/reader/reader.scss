@@ -53,6 +53,23 @@ $o-stock-barcodes-touch: 2.75rem;
         border: 2px solid $o-community-color;
         border-left-width: 0.4rem;
     }
+    .o_stock_barcodes_guided_on ~ .o_stock_barcodes_cards .o_data_row:first-child {
+        font-weight: bold;
+        > td:first-child {
+            box-shadow: inset 0.4rem 0 0 $o-community-color;
+        }
+    }
+    // Tables on wide screens: compact rows with a mouse, 44px buttons on
+    // touch screens
+    .o_stock_barcodes_cards .o_list_renderer .btn,
+    .o_list_renderer .o_list_button .btn {
+        min-height: 2rem;
+        min-width: 2rem;
+        @media (pointer: coarse) {
+            min-height: $o-stock-barcodes-touch;
+            min-width: $o-stock-barcodes-touch;
+        }
+    }
     .o_stock_barcodes_card .ms-auto {
         display: flex;
         gap: 0.25rem;

@@ -371,8 +371,13 @@
                     </div>
                     <!-- Guided mode: the current card comes first, highlighted -->
                     <div class="o_stock_barcodes_guided_on" invisible="not guided" />
+                    <separator
+                        string="Pending operations"
+                        invisible="not card_move_ids and not card_line_ids"
+                    />
                     <field
                         name="card_move_ids"
+                        mode="list,kanban"
                         nolabel="1"
                         readonly="1"
                         invisible="not card_move_ids"
@@ -467,9 +472,73 @@
                                 </t>
                             </templates>
                         </kanban>
+                        <list
+                            create="0"
+                            delete="0"
+                            no_open="1"
+                            class="o_stock_barcodes_card_list"
+                            decoration-success="capture_state == 'captured'"
+                            decoration-info="capture_state == 'capturing'"
+                        >
+                            <field name="capture_state" column_invisible="1" />
+                            <field
+                                name="capture_pending_quantity"
+                                column_invisible="1"
+                            />
+                            <field name="product_id" />
+                            <field name="location_id" string="From" optional="hide" />
+                            <field
+                                name="location_dest_id"
+                                string="To"
+                                optional="hide"
+                            />
+                            <field
+                                name="capture_lot_names"
+                                string="Lots"
+                                optional="show"
+                            />
+                            <field name="product_uom_qty" string="Demand" />
+                            <field name="captured_quantity" string="Done" />
+                            <field name="uom_id" string="Unit" groups="uom.group_uom" />
+                            <button
+                                name="action_capture_card_select"
+                                type="object"
+                                icon="edit"
+                                title="Fill the screen with this card"
+                            />
+                            <button
+                                name="action_capture_undo"
+                                type="object"
+                                icon="undo"
+                                title="Undo"
+                            />
+                            <button
+                                name="action_capture_close"
+                                type="object"
+                                icon="skip_next"
+                                title="Close with a backorder"
+                                context="{'capture_backorder_action': 'create_backorder'}"
+                            />
+                            <button
+                                name="action_capture_close"
+                                type="object"
+                                icon="block"
+                                title="Close without backorder"
+                                context="{'capture_backorder_action': 'skip_backorder'}"
+                            />
+                            <button
+                                name="action_capture_remaining"
+                                type="object"
+                                icon="done_all"
+                                title="Capture what is left"
+                                class="btn-primary"
+                                invisible="capture_state == 'captured'"
+                            />
+                        </list>
                     </field>
                     <field
                         name="card_line_ids"
+                        mode="list,kanban"
                         nolabel="1"
                         readonly="1"
                         invisible="not card_line_ids"
@@ -559,6 +628,60 @@
                                 </t>
                             </templates>
                         </kanban>
+                        <list
+                            create="0"
+                            delete="0"
+                            no_open="1"
+                            class="o_stock_barcodes_card_list"
+                            decoration-success="picked"
+                        >
+                            <field name="picked" column_invisible="1" />
+                            <field name="capture_card_pending" column_invisible="1" />
+                            <field name="product_id" />
+                            <field name="location_id" string="From" />
+                            <field
+                                name="location_dest_id"
+                                string="To"
+                                optional="hide"
+                            />
+                            <field name="lot_id" groups="stock.group_production_lot" />
+                            <field
+                                name="package_id"
+                                groups="stock.group_tracking_lot"
+                                optional="show"
+                            />
+                            <field name="capture_card_quantity" string="Demand" />
+                            <field name="capture_card_captured" string="Done" />
+                            <field name="uom_id" string="Unit" groups="uom.group_uom" />
+                            <button
+                                name="action_capture_card_select"
+                                type="object"
+                                icon="edit"
+                                title="Fill the screen with this card"
+                            />
+                            <button
+                                name="action_capture_card_undo"
+                                type="object"
+                                icon="undo"
+                                title="Undo"
+                                invisible="not picked"
+                            />
+                            <button
+                                name="action_capture_card_skip"
+                                type="object"
+                                icon="skip_next"
+                                title="Leave without capturing"
+                                invisible="picked"
+                            />
+                            <button
+                                name="action_capture_card_remaining"
+                                type="object"
+                                icon="done_all"
+                                title="Capture what is reserved"
+                                class="btn-primary"
+                                invisible="picked"
+                            />
+                        </list>
                     </field>
                     <field
                         name="card_quant_ids"
@@ -638,6 +761,10 @@
                             </templates>
                         </kanban>
                     </field>
+                    <separator
+                        string="Captured detailed operations"
+                        invisible="not show_detailed_operations or not captured_line_ids"
+                    />
                     <field
                         name="captured_line_ids"
                         nolabel="1"
