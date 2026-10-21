@@ -56,8 +56,8 @@ class TestMigration(TransactionCase):
             filled_default, forced, clean_after_done) VALUES
             (%s, 'Product', 'product_id', 1, 10, TRUE, TRUE, FALSE, TRUE, TRUE),
             (%s, 'Qty', 'product_qty', 2, 20, FALSE, TRUE, FALSE, FALSE, TRUE),
-            (%s, 'Master box', 'master_box_id', 1, 30, TRUE, FALSE, FALSE, FALSE,
-            TRUE)""",
+            (%s, 'Not installed', 'x_not_installed_id', 1, 30, TRUE, FALSE, FALSE,
+            FALSE, TRUE)""",
             (group_id, group_id, group_id),
         )
         picking_type = self.env.ref("stock.picking_type_out")
@@ -84,7 +84,7 @@ class TestMigration(TransactionCase):
         self.assertEqual(profile.card_source, "move")
         self.assertEqual(profile.card_filter, "pending")
         self.assertEqual(profile.card_group, "location_product")
-        # The field of another module is left out
+        # The field of a module not installed is left out
         self.assertEqual(
             profile.field_ids.mapped("field_name"), ["product_id", "quantity"]
         )
