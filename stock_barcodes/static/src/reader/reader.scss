@@ -16,6 +16,13 @@
         border-radius: $border-radius;
         padding: 0.5rem;
     }
+    // Guided mode: the operation to capture now, as the 18.0 todo card
+    .o_stock_barcodes_cards.o_stock_barcodes_guided
+        .o_kanban_renderer
+        .o_kanban_record {
+        background-color: #fff3cd;
+        border-left: 0.35rem solid $o-community-color;
+    }
     .o_stock_barcodes_cards .o_kanban_renderer {
         --KanbanRecord-width: 100%;
         .o_kanban_record {

@@ -83,6 +83,114 @@
                         />
                     </div>
                     <widget name="stock_barcodes_reader" />
+                    <!-- Guided mode: the operation to capture now -->
+                    <field
+                        name="guided_line_ids"
+                        nolabel="1"
+                        readonly="1"
+                        invisible="not guided_line_ids"
+                        context="{'capture_session_id': id}"
+                        class="o_stock_barcodes_cards o_stock_barcodes_guided"
+                    >
+                        <kanban create="0" class="o_stock_barcodes_card_kanban">
+                            <field name="picked" />
+                            <field name="capture_card_pending" />
+                            <templates>
+                                <t t-name="card">
+                                    <div class="o_stock_barcodes_card">
+                                        <div class="text-muted">
+                                            <field name="location_id" />
+                                            <span> → </span>
+                                            <field name="location_dest_id" />
+                                        </div>
+                                        <field name="product_id" class="fw-bold fs-5" />
+                                        <div>
+                                            <field
+                                                name="lot_id"
+                                                groups="stock.group_production_lot"
+                                            />
+                                            <field
+                                                name="package_id"
+                                                groups="stock.group_tracking_lot"
+                                            />
+                                        </div>
+                                        <div class="d-flex align-items-center gap-1">
+                                            <span class="o_stock_barcodes_captured">
+                                                <field name="capture_card_captured" />
+                                            </span>
+                                            <span>/</span>
+                                            <field name="capture_card_quantity" />
+                                            <field
+                                                name="uom_id"
+                                                groups="uom.group_uom"
+                                            />
+                                            <button
+                                                name="action_capture_card_remaining"
+                                                type="object"
+                                                title="Capture what is reserved"
+                                                class="btn btn-primary ms-auto"
+                                                invisible="picked"
+                                            >
+                                                <t
+                                                    t-out="record.capture_card_pending.value"
+                                                />
+                                            </button>
+                                        </div>
+                                    </div>
+                                </t>
+                            </templates>
+                        </kanban>
+                    </field>
+                    <field
+                        name="guided_move_ids"
+                        nolabel="1"
+                        readonly="1"
+                        invisible="not guided_move_ids"
+                        context="{'capture_session_id': id}"
+                        class="o_stock_barcodes_cards o_stock_barcodes_guided"
+                    >
+                        <kanban create="0" class="o_stock_barcodes_card_kanban">
+                            <field name="capture_state" />
+                            <field name="capture_pending_quantity" />
+                            <templates>
+                                <t t-name="card">
+                                    <div class="o_stock_barcodes_card">
+                                        <div class="text-muted">
+                                            <field name="location_id" />
+                                            <span> → </span>
+                                            <field name="location_dest_id" />
+                                        </div>
+                                        <field name="product_id" class="fw-bold fs-5" />
+                                        <div>
+                                            <field name="capture_lot_names" />
+                                        </div>
+                                        <div class="d-flex align-items-center gap-1">
+                                            <span class="o_stock_barcodes_captured">
+                                                <field name="captured_quantity" />
+                                            </span>
+                                            <span>/</span>
+                                            <field name="product_uom_qty" />
+                                            <field
+                                                name="uom_id"
+                                                groups="uom.group_uom"
+                                            />
+                                            <button
+                                                name="action_capture_remaining"
+                                                type="object"
+                                                title="Capture what is left"
+                                                class="btn btn-primary ms-auto"
+                                                invisible="capture_state == 'captured'"
+                                            >
+                                                <t
+                                                    t-out="record.capture_pending_quantity.value"
+                                                />
+                                            </button>
+                                        </div>
+                                    </div>
+                                </t>
+                            </templates>
+                        </kanban>
+                    </field>
                     <div class="o_stock_barcodes_toolbar">
                         <button
                             name="action_manual_entry"

@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-17 20:42+0000\n"
-"PO-Revision-Date: 2026-10-17 20:42+0000\n"
+"POT-Creation-Date: 2026-10-21 15:53+0000\n"
+"PO-Revision-Date: 2026-10-21 15:53+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -517,6 +517,16 @@ msgstr ""
 #. module: stock_barcodes
 #: model:ir.model.fields,field_description:stock_barcodes.field_stock_barcodes_action__create_date
 msgid "Created on"
+msgstr ""
+
+#. module: stock_barcodes
+#: model:ir.model.fields,field_description:stock_barcodes.field_stock_capture_session__guided_line_ids
+msgid "Current Detailed Operation"
+msgstr ""
+
+#. module: stock_barcodes
+#: model:ir.model.fields,field_description:stock_barcodes.field_stock_capture_session__guided_move_ids
+msgid "Current Operation"
 msgstr ""
 
 #. module: stock_barcodes
