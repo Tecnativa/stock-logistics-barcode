@@ -19,6 +19,12 @@ $o-stock-barcodes-touch: 2.75rem;
     .o_stock_barcodes_values .o_input {
         min-height: $o-stock-barcodes-touch;
     }
+    // Manual entry: the editable fields look editable
+    .o_stock_barcodes_values .o_field_widget:not(.o_readonly_modifier) .o_input {
+        background-color: $white;
+        border-bottom: 1px solid $border-color;
+        padding-left: 0.25rem;
+    }
     // The +/- stay next to the quantity on wide screens
     .widget_numeric_step {
         max-width: 20rem;
