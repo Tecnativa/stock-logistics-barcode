@@ -232,7 +232,7 @@
                                 <field
                                     name="lot_name"
                                     readonly="not manual_entry"
-                                    invisible="not product_tracking or lot_id"
+                                    invisible="not product_tracking or lot_id or (not lot_name and not manual_entry)"
                                     groups="stock.group_production_lot"
                                 />
                                 <field
@@ -511,6 +511,7 @@
                                 type="object"
                                 icon="undo"
                                 title="Undo"
+                                invisible="capture_state == 'to_capture'"
                             />
                             <button
                                 name="action_capture_close"
@@ -529,7 +530,7 @@
                             <button
                                 name="action_capture_remaining"
                                 type="object"
-                                icon="done_all"
+                                icon="check"
                                 title="Capture what is left"
                                 class="btn-primary"
                                 invisible="capture_state == 'captured'"
@@ -676,7 +677,7 @@
                             <button
                                 name="action_capture_card_remaining"
                                 type="object"
-                                icon="done_all"
+                                icon="check"
                                 title="Capture what is reserved"
                                 class="btn-primary"
                                 invisible="picked"
