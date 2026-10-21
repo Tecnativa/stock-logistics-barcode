@@ -42,7 +42,8 @@ $o-stock-barcodes-touch: 2.75rem;
         gap: 0.25rem;
         justify-content: flex-start;
         > .o_field_widget:not(.o_field_many2one) {
-            flex: 0 1 auto;
+            flex: 0 0 auto;
+            min-width: max-content;
         }
     }
     // Guided mode: the current card, first in the list, highlighted
@@ -69,6 +70,12 @@ $o-stock-barcodes-touch: 2.75rem;
     // reading area, full width cards with a shadow
     .o_stock_barcodes_document {
         overflow-wrap: anywhere;
+        .o_field_widget,
+        .o_field_widget * {
+            max-width: 100%;
+            min-width: 0;
+            white-space: normal;
+        }
         background-color: $o-community-color;
         border-radius: $border-radius;
         color: $white;
