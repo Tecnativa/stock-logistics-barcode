@@ -1,6 +1,13 @@
 /* Copyright 2026 Tecnativa - Carlos Dauden
  * License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). */
-import {Component, onMounted, onPatched, usePlugin, useProps} from "@odoo/owl";
+import {
+    Component,
+    onMounted,
+    onPatched,
+    useListener,
+    usePlugin,
+    useProps,
+} from "@odoo/owl";
 import {useBus, useService} from "@web/core/utils/hooks";
 import {BarcodePlugin} from "@barcodes/barcode_plugin";
 import {registry} from "@web/core/registry";
@@ -34,6 +41,49 @@ export class StockBarcodesReader extends Component {
         );
         onMounted(() => this.focusInput());
         onPatched(() => this.giveFeedback());
+        // Captured first: Enter confirms before a field or the form uses it
+        useListener(document, "keydown", (ev) => this.onDocumentKeydown(ev), {
+            capture: true,
+        });
+    }
+
+    /** Enter on the screen confirms the values on it, as the Confirm button
+     * does: in a field once typed, or with the barcode input empty. A barcode
+     * in the input is read instead, and Enter keeps its own meaning on a
+     * button, a text area or the options of a field. */
+    onDocumentKeydown(ev) {
+        if (
+            ev.key !== "Enter" ||
+            ev.ctrlKey ||
+            ev.altKey ||
+            ev.metaKey ||
+            ev.shiftKey
+        ) {
+            return;
+        }
+        const form = document.querySelector(".o_stock_barcodes_form");
+        const target = ev.target;
+        if (!form || (target !== document.body && !form.contains(target))) {
+            return;
+        }
+        if (
+            target.closest("button, textarea, .o-autocomplete--dropdown-menu") ||
+            document.querySelector(".o-autocomplete--dropdown-menu") ||
+            (target.classList.contains("o_stock_barcodes_input") && target.value.trim())
+        ) {
+            return;
+        }
+        const confirm = form.querySelector("button[name='action_confirm']");
+        if (!confirm) {
+            return;
+        }
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (target.tagName === "INPUT") {
+            // The field takes the typed value before the button saves it
+            target.dispatchEvent(new Event("change", {bubbles: true}));
+        }
+        setTimeout(() => confirm.click());
     }
 
     get record() {
