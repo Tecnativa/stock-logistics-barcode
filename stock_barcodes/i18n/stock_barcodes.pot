@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-21 16:40+0000\n"
-"PO-Revision-Date: 2026-10-21 16:40+0000\n"
+"POT-Creation-Date: 2026-10-21 16:55+0000\n"
+"PO-Revision-Date: 2026-10-21 16:55+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -526,6 +526,11 @@ msgid "Deliveries"
 msgstr ""
 
 #. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "Demand"
+msgstr ""
+
+#. module: stock_barcodes
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_new_packaging_view_form
 msgid "Discard"
 msgstr ""
@@ -545,7 +550,17 @@ msgstr ""
 
 #. module: stock_barcodes
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "Done"
+msgstr ""
+
+#. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
 msgid "Fill the screen with this card"
+msgstr ""
+
+#. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "From"
 msgstr ""
 
 #. module: stock_barcodes
@@ -600,6 +615,11 @@ msgstr ""
 #. module: stock_barcodes
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
 msgid "Location"
+msgstr ""
+
+#. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "Lots"
 msgstr ""
 
 #. module: stock_barcodes
@@ -679,6 +699,11 @@ msgstr ""
 #. module: stock_barcodes
 #: model:stock.barcodes.action,name:stock_barcodes.stock_barcodes_action_operations
 msgid "Operations"
+msgstr ""
+
+#. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "Pending operations"
 msgstr ""
 
 #. module: stock_barcodes
@@ -808,6 +833,11 @@ msgstr ""
 
 #. module: stock_barcodes
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "To"
+msgstr ""
+
+#. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
 msgid "To Deliver"
 msgstr ""
 
@@ -829,6 +859,11 @@ msgstr ""
 #. module: stock_barcodes
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
 msgid "Undo"
+msgstr ""
+
+#. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "Unit"
 msgstr ""
 
 #. module: stock_barcodes

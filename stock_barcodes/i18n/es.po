@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-21 16:40+0000\n"
+"POT-Creation-Date: 2026-10-21 16:55+0000\n"
 "PO-Revision-Date: 2026-10-17 16:06+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -545,6 +545,11 @@ msgid "Deliveries"
 msgstr "Entregas"
 
 #. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "Demand"
+msgstr "Demanda"
+
+#. module: stock_barcodes
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_new_packaging_view_form
 msgid "Discard"
 msgstr "Descartar"
@@ -564,8 +569,18 @@ msgstr "Dominio"
 
 #. module: stock_barcodes
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "Done"
+msgstr "Hecho"
+
+#. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
 msgid "Fill the screen with this card"
 msgstr "Rellenar la pantalla con esta tarjeta"
+
+#. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "From"
+msgstr "Desde"
 
 #. module: stock_barcodes
 #: model:ir.model.fields,field_description:stock_barcodes.field_stock_barcodes_action__id
@@ -620,6 +635,11 @@ msgstr "Dejar sin capturar"
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
 msgid "Location"
 msgstr "Ubicación"
+
+#. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "Lots"
+msgstr "Lotes"
 
 #. module: stock_barcodes
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
@@ -704,6 +724,11 @@ msgstr "Abrir"
 #: model:stock.barcodes.action,name:stock_barcodes.stock_barcodes_action_operations
 msgid "Operations"
 msgstr "Operaciones"
+
+#. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "Pending operations"
+msgstr "Operaciones pendientes"
 
 #. module: stock_barcodes
 #: model:ir.model,name:stock_barcodes.model_stock_picking_type
@@ -835,6 +860,11 @@ msgstr "El paquete se mantiene para las siguientes lecturas"
 
 #. module: stock_barcodes
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "To"
+msgstr "Hasta"
+
+#. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
 msgid "To Deliver"
 msgstr "Por entregar"
 
@@ -857,6 +887,11 @@ msgstr "Traslados por leer"
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
 msgid "Undo"
 msgstr "Deshacer"
+
+#. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "Unit"
+msgstr "Unidad"
 
 #. module: stock_barcodes
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_product_info_view_form
