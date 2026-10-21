@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-21 16:23+0000\n"
+"POT-Creation-Date: 2026-10-21 16:40+0000\n"
 "PO-Revision-Date: 2026-10-17 16:06+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -448,12 +448,6 @@ msgid "Barcodes"
 msgstr "Códigos de barras"
 
 #. module: stock_barcodes
-#: model:ir.model.fields,field_description:stock_barcodes.field_stock_move__capture_card_current
-#: model:ir.model.fields,field_description:stock_barcodes.field_stock_move_line__capture_card_current
-msgid "Capture Card Current"
-msgstr "Tarjeta actual de captura"
-
-#. module: stock_barcodes
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
 msgid "Capture anyway"
 msgstr "Capturar de todos modos"
@@ -545,12 +539,6 @@ msgid "Created on"
 msgstr "Creado el"
 
 #. module: stock_barcodes
-#: model:ir.model.fields,help:stock_barcodes.field_stock_move__capture_card_current
-#: model:ir.model.fields,help:stock_barcodes.field_stock_move_line__capture_card_current
-msgid "Current card of the guided screen that shows it"
-msgstr "Tarjeta actual de la pantalla guiada que la muestra"
-
-#. module: stock_barcodes
 #: model:stock.barcodes.action,name:stock_barcodes.stock_barcodes_action_deliveries
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.view_pickingtype_filter
 msgid "Deliveries"
@@ -564,8 +552,6 @@ msgstr "Descartar"
 #. module: stock_barcodes
 #: model:ir.model.fields,field_description:stock_barcodes.field_stock_barcodes_action__display_name
 #: model:ir.model.fields,field_description:stock_barcodes.field_stock_capture_session__display_name
-#: model:ir.model.fields,field_description:stock_barcodes.field_stock_move__display_name
-#: model:ir.model.fields,field_description:stock_barcodes.field_stock_move_line__display_name
 #: model:ir.model.fields,field_description:stock_barcodes.field_stock_picking__display_name
 #: model:ir.model.fields,field_description:stock_barcodes.field_stock_picking_type__display_name
 msgid "Display Name"
@@ -584,8 +570,6 @@ msgstr "Rellenar la pantalla con esta tarjeta"
 #. module: stock_barcodes
 #: model:ir.model.fields,field_description:stock_barcodes.field_stock_barcodes_action__id
 #: model:ir.model.fields,field_description:stock_barcodes.field_stock_capture_session__id
-#: model:ir.model.fields,field_description:stock_barcodes.field_stock_move__id
-#: model:ir.model.fields,field_description:stock_barcodes.field_stock_move_line__id
 #: model:ir.model.fields,field_description:stock_barcodes.field_stock_picking__id
 #: model:ir.model.fields,field_description:stock_barcodes.field_stock_picking_type__id
 msgid "ID"
@@ -737,11 +721,6 @@ msgid "Print barcodes"
 msgstr "Imprimir códigos de barras"
 
 #. module: stock_barcodes
-#: model:ir.model,name:stock_barcodes.model_stock_move_line
-msgid "Product Moves (Stock Move Line)"
-msgstr "Movimientos de producto (línea de movimiento de stock)"
-
-#. module: stock_barcodes
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
 msgid "Product information"
 msgstr "Información del producto"
@@ -834,11 +813,6 @@ msgid "Stock Barcodes"
 msgstr "Códigos de barras en inventario"
 
 #. module: stock_barcodes
-#: model:ir.model,name:stock_barcodes.model_stock_move
-msgid "Stock Move"
-msgstr "Movimiento de stock"
-
-#. module: stock_barcodes
 #. odoo-python
 #: code:addons/stock_barcodes/models/stock_barcodes_action.py:0
 msgid ""
@@ -898,9 +872,3 @@ msgstr "Validar"
 #: model:ir.model.fields,field_description:stock_barcodes.field_stock_barcodes_action__action_window_id
 msgid "Window Action"
 msgstr "Acción de ventana"
-
-#~ msgid "Current Detailed Operation"
-#~ msgstr "Operación detallada actual"
-
-#~ msgid "Current Operation"
-#~ msgstr "Operación actual"

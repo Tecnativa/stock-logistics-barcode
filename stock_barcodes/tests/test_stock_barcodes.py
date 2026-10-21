@@ -69,24 +69,20 @@ class TestStockBarcodes(HttpCase):
         self.assertEqual(action["path"], "barcode-reader")
 
     def test_guided_current_card(self):
-        """In guided mode the operation to capture now is the first card,
-        highlighted, and the next one takes its place once captured"""
+        """In guided mode the operation to capture now is the first card and
+        the next one takes its place once captured"""
         self.picking._capture_profile().guided = True
         session = self.env["stock.capture.session"].browse(
             self.picking.action_barcode_scan()["res_id"]
         )
-        cards = session.card_line_ids.with_context(capture_session_id=session.id)
-        first = cards[0]
+        first = session.card_line_ids[0]
         self.assertEqual(first, session.card_line_id)
-        self.assertEqual(cards.mapped("capture_card_current"), [True, False])
-        first.action_capture_card_remaining()
+        first.with_context(
+            capture_session_id=session.id
+        ).action_capture_card_remaining()
         self.assertTrue(first.picked)
-        # The screen reads the cards again
-        self.env.invalidate_all()
-        cards = session.card_line_ids.with_context(capture_session_id=session.id)
         self.assertNotEqual(session.card_line_id, first)
-        self.assertEqual(cards[0], session.card_line_id)
-        self.assertTrue(cards[0].capture_card_current)
+        self.assertEqual(session.card_line_ids[0], session.card_line_id)
 
     def test_open_batch(self):
         batch = self.env["stock.picking.batch"].create(

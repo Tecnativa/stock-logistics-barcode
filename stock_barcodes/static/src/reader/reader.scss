@@ -36,8 +36,21 @@ $o-stock-barcodes-touch: 2.75rem;
             color: $white;
         }
     }
+    // Values, units and their buttons stay together instead of spreading
+    // over the whole width
     .o_stock_barcodes_values .o_row {
         gap: 0.25rem;
+        justify-content: flex-start;
+        > .o_field_widget:not(.o_field_many2one) {
+            flex: 0 1 auto;
+        }
+    }
+    // Guided mode: the current card, first in the list, highlighted
+    .o_stock_barcodes_guided_on
+        ~ .o_stock_barcodes_cards
+        .o_kanban_record:not(.o_kanban_ghost):first-child {
+        border: 2px solid $o-community-color;
+        border-left-width: 0.4rem;
     }
     .o_stock_barcodes_card .ms-auto {
         display: flex;
@@ -55,6 +68,7 @@ $o-stock-barcodes-touch: 2.75rem;
     // The look of the 18.0 screens: document band in the brand color, light
     // reading area, full width cards with a shadow
     .o_stock_barcodes_document {
+        overflow-wrap: anywhere;
         background-color: $o-community-color;
         border-radius: $border-radius;
         color: $white;
@@ -87,12 +101,6 @@ $o-stock-barcodes-touch: 2.75rem;
             box-shadow: rgba(0, 0, 0, 0.2) 0 3px 8px;
             flex-basis: 100%;
             margin-bottom: 0.5rem;
-            // Guided mode: the operation to capture now, first and highlighted
-            &.o_stock_barcodes_card_current,
-            &:has(.o_stock_barcodes_card_current) {
-                border: 2px solid $o-community-color;
-                border-left-width: 0.4rem;
-            }
         }
     }
     .o_stock_barcodes_reader {

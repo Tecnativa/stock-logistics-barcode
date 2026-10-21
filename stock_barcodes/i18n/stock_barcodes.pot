@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-21 16:23+0000\n"
-"PO-Revision-Date: 2026-10-21 16:23+0000\n"
+"POT-Creation-Date: 2026-10-21 16:40+0000\n"
+"PO-Revision-Date: 2026-10-21 16:40+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -429,12 +429,6 @@ msgid "Barcodes"
 msgstr ""
 
 #. module: stock_barcodes
-#: model:ir.model.fields,field_description:stock_barcodes.field_stock_move__capture_card_current
-#: model:ir.model.fields,field_description:stock_barcodes.field_stock_move_line__capture_card_current
-msgid "Capture Card Current"
-msgstr ""
-
-#. module: stock_barcodes
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
 msgid "Capture anyway"
 msgstr ""
@@ -526,12 +520,6 @@ msgid "Created on"
 msgstr ""
 
 #. module: stock_barcodes
-#: model:ir.model.fields,help:stock_barcodes.field_stock_move__capture_card_current
-#: model:ir.model.fields,help:stock_barcodes.field_stock_move_line__capture_card_current
-msgid "Current card of the guided screen that shows it"
-msgstr ""
-
-#. module: stock_barcodes
 #: model:stock.barcodes.action,name:stock_barcodes.stock_barcodes_action_deliveries
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.view_pickingtype_filter
 msgid "Deliveries"
@@ -545,8 +533,6 @@ msgstr ""
 #. module: stock_barcodes
 #: model:ir.model.fields,field_description:stock_barcodes.field_stock_barcodes_action__display_name
 #: model:ir.model.fields,field_description:stock_barcodes.field_stock_capture_session__display_name
-#: model:ir.model.fields,field_description:stock_barcodes.field_stock_move__display_name
-#: model:ir.model.fields,field_description:stock_barcodes.field_stock_move_line__display_name
 #: model:ir.model.fields,field_description:stock_barcodes.field_stock_picking__display_name
 #: model:ir.model.fields,field_description:stock_barcodes.field_stock_picking_type__display_name
 msgid "Display Name"
@@ -565,8 +551,6 @@ msgstr ""
 #. module: stock_barcodes
 #: model:ir.model.fields,field_description:stock_barcodes.field_stock_barcodes_action__id
 #: model:ir.model.fields,field_description:stock_barcodes.field_stock_capture_session__id
-#: model:ir.model.fields,field_description:stock_barcodes.field_stock_move__id
-#: model:ir.model.fields,field_description:stock_barcodes.field_stock_move_line__id
 #: model:ir.model.fields,field_description:stock_barcodes.field_stock_picking__id
 #: model:ir.model.fields,field_description:stock_barcodes.field_stock_picking_type__id
 msgid "ID"
@@ -713,11 +697,6 @@ msgid "Print barcodes"
 msgstr ""
 
 #. module: stock_barcodes
-#: model:ir.model,name:stock_barcodes.model_stock_move_line
-msgid "Product Moves (Stock Move Line)"
-msgstr ""
-
-#. module: stock_barcodes
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
 msgid "Product information"
 msgstr ""
@@ -806,11 +785,6 @@ msgstr ""
 #. module: stock_barcodes
 #: model:ir.module.module,shortdesc:base.module_stock_barcodes
 msgid "Stock Barcodes"
-msgstr ""
-
-#. module: stock_barcodes
-#: model:ir.model,name:stock_barcodes.model_stock_move
-msgid "Stock Move"
 msgstr ""
 
 #. module: stock_barcodes

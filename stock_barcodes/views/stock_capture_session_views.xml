@@ -238,7 +238,7 @@
                                 <field
                                     name="package_id"
                                     readonly="not manual_entry"
-                                    invisible="capture_kind == 'incoming'"
+                                    invisible="capture_kind == 'incoming' or (not package_id and not manual_entry)"
                                     options="{'no_create': True, 'no_open': True}"
                                     groups="stock.group_tracking_lot"
                                 />
@@ -369,6 +369,8 @@
                             />
                         </div>
                     </div>
+                    <!-- Guided mode: the current card comes first, highlighted -->
+                    <div class="o_stock_barcodes_guided_on" invisible="not guided" />
                     <field
                         name="card_move_ids"
                         nolabel="1"
@@ -384,14 +386,13 @@
                         >
                             <field name="capture_state" />
                             <field name="capture_state_color" />
-                            <field name="capture_card_current" />
                             <field name="capture_pending_quantity" />
                             <field name="uom_id" />
                             <templates>
                                 <t t-name="card">
                                     <div
                                         class="o_stock_barcodes_card"
-                                        t-attf-class="oe_kanban_color_{{record.capture_state_color.raw_value}} {{record.capture_card_current.raw_value ? 'o_stock_barcodes_card_current' : ''}}"
+                                        t-attf-class="oe_kanban_color_{{record.capture_state_color.raw_value}}"
                                     >
                                         <a
                                             name="action_capture_card_select"
@@ -483,12 +484,11 @@
                             <field name="picked" />
                             <field name="uom_id" />
                             <field name="capture_card_pending" />
-                            <field name="capture_card_current" />
                             <templates>
                                 <t t-name="card">
                                     <div
                                         class="o_stock_barcodes_card"
-                                        t-attf-class="oe_kanban_color_{{record.picked.raw_value ? 10 : 1}} {{record.capture_card_current.raw_value ? 'o_stock_barcodes_card_current' : ''}}"
+                                        t-attf-class="oe_kanban_color_{{record.picked.raw_value ? 10 : 1}}"
                                     >
                                         <a
                                             name="action_capture_card_select"
