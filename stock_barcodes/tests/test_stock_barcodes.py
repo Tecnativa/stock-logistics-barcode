@@ -87,11 +87,9 @@ class TestStockBarcodes(HttpCase):
         self.assertEqual(session.card_line_ids[0], session.card_line_id)
 
     def _card_modes(self, action):
-        arch = (
-            self.env["stock.capture.session"]
-            .with_context(**action["context"])
-            .get_views([(action["views"][0][0], "form")])["views"]["form"]["arch"]
-        )
+        arch = self.env["stock.capture.session"].get_views(
+            [(action["views"][0][0], "form")]
+        )["views"]["form"]["arch"]
         return etree.fromstring(arch).xpath(
             "//field[@name='card_move_ids' or @name='card_line_ids']/@mode"
         )
@@ -100,11 +98,9 @@ class TestStockBarcodes(HttpCase):
         """The profile can show the pending operations as cards on wide
         screens too, instead of a table"""
         action = self.picking.action_barcode_scan()
-        self.assertFalse(action["context"]["stock_barcodes_cards"])
         self.assertEqual(self._card_modes(action), ["list,kanban", "list,kanban"])
         self.picking._capture_profile().cards_on_wide_screens = True
         action = self.picking.action_barcode_scan()
-        self.assertTrue(action["context"]["stock_barcodes_cards"])
         self.assertEqual(self._card_modes(action), ["kanban", "kanban"])
 
     def test_open_batch(self):

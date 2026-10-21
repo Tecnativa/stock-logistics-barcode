@@ -796,6 +796,20 @@
             </form>
         </field>
     </record>
+    <!-- The pending operations as cards on wide screens too (profile option) -->
+    <record id="stock_capture_session_view_form_cards" model="ir.ui.view">
+        <field name="model">stock.capture.session</field>
+        <field name="inherit_id" ref="stock_capture_session_view_form" />
+        <field name="mode">primary</field>
+        <field name="arch" type="xml">
+            <field name="card_move_ids" position="attributes">
+                <attribute name="mode">kanban</attribute>
+            </field>
+            <field name="card_line_ids" position="attributes">
+                <attribute name="mode">kanban</attribute>
+            </field>
+        </field>
+    </record>
     <record id="stock_capture_new_packaging_view_form" model="ir.ui.view">
         <field name="model">stock.capture.new.packaging</field>
         <field name="arch" type="xml">
