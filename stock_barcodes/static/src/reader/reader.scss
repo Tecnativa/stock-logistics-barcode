@@ -1,4 +1,30 @@
 .o_stock_barcodes_form {
+    // The look of the 18.0 screens: document band in the brand color, light
+    // reading area, full width cards with a shadow
+    .o_stock_barcodes_document {
+        background-color: $o-community-color;
+        border-radius: $border-radius;
+        color: $white;
+        padding: 0.5rem 1rem;
+        .o_field_widget,
+        a {
+            color: $white;
+        }
+    }
+    .o_stock_barcodes_values {
+        background-color: $gray-100;
+        border-radius: $border-radius;
+        padding: 0.5rem;
+    }
+    .o_stock_barcodes_cards .o_kanban_renderer {
+        --KanbanRecord-width: 100%;
+        .o_kanban_record {
+            background-color: #f0f9fb;
+            box-shadow: rgba(0, 0, 0, 0.2) 0 3px 8px;
+            flex-basis: 100%;
+            margin-bottom: 0.5rem;
+        }
+    }
     .o_stock_barcodes_reader {
         margin: 0.5rem 0;
         .o_stock_barcodes_message {
