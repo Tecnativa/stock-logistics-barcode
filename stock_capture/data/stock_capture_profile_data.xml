@@ -365,7 +365,7 @@
         <field name="name">Packaging</field>
         <field name="field_name">packaging_id</field>
         <field name="step" eval="2" />
-        <field name="sequence" eval="20" />
+        <field name="sequence" eval="40" />
         <field name="to_scan" eval="True" />
         <field name="clean_after_done" eval="True" />
     </record>
@@ -389,7 +389,7 @@
         <field name="name">Product</field>
         <field name="field_name">product_id</field>
         <field name="step" eval="2" />
-        <field name="sequence" eval="40" />
+        <field name="sequence" eval="20" />
         <field name="to_scan" eval="True" />
         <field name="required" eval="True" />
         <field name="clean_after_done" eval="True" />
@@ -443,7 +443,7 @@
         <field name="name">Packaging</field>
         <field name="field_name">packaging_id</field>
         <field name="step" eval="2" />
-        <field name="sequence" eval="20" />
+        <field name="sequence" eval="30" />
         <field name="to_scan" eval="True" />
         <field name="clean_after_done" eval="True" />
     </record>
@@ -455,7 +455,7 @@
         <field name="name">Product</field>
         <field name="field_name">product_id</field>
         <field name="step" eval="2" />
-        <field name="sequence" eval="30" />
+        <field name="sequence" eval="20" />
         <field name="to_scan" eval="True" />
         <field name="required" eval="True" />
         <field name="clean_after_done" eval="True" />

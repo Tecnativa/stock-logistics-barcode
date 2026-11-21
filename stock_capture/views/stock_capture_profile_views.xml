@@ -43,7 +43,10 @@
                             />
                             <field name="manual_confirm" />
                             <field name="manual_quantity" />
-                            <field name="accumulate_read_quantity" />
+                            <field
+                                name="accumulate_read_quantity"
+                                invisible="not manual_confirm"
+                            />
                             <field name="replace_quantity" />
                             <field name="ignore_filled_fields" />
                             <field name="keep_screen_values" />
@@ -100,6 +103,7 @@
                             <field name="active" invisible="1" />
                         </group>
                     </group>
+                    <separator string="Steps to capture" />
                     <field name="field_ids">
                         <list editable="bottom">
                             <field name="step" />
@@ -142,8 +146,14 @@
         <field name="arch" type="xml">
             <group name="locations" position="after">
                 <group string="Capture" name="capture">
-                    <field name="capture_profile_id" />
-                    <field name="capture_new_picking_profile_id" />
+                    <field
+                        name="capture_profile_id"
+                        placeholder="Default profile of its type"
+                    />
+                    <field
+                        name="capture_new_picking_profile_id"
+                        placeholder="Same as the capture profile"
+                    />
                 </group>
             </group>
         </field>

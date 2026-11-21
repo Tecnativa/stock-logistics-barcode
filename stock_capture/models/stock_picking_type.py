@@ -10,13 +10,15 @@ class StockPickingType(models.Model):
     capture_profile_id = fields.Many2one(
         comodel_name="stock.capture.profile",
         help="Behaviour of the capture screens (barcodes...) on this operation "
-        "type and its transfers.",
+        "type and its transfers. When empty, the default profile of its type "
+        "of operation is used: Receipt, Delivery or Internal Transfer, and "
+        "Operation for the rest.",
     )
     capture_new_picking_profile_id = fields.Many2one(
         comodel_name="stock.capture.profile",
         string="Capture Profile for New Transfers",
         help="Profile of the capture screen opened on a new unplanned transfer "
-        "of this operation type.",
+        "of this operation type. When empty, the capture profile is used.",
     )
 
     def _capture_result_package(self, result_package, location_dest):
