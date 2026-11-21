@@ -90,7 +90,18 @@ class StockPickingType(models.Model):
         return pickings[:1] if search == "first" else pickings[-1:]
 
     def _capture_check(self, session):
-        return session._capture_fail(self.env._("No picking selected"), "info")
+        if session.profile_id.search_picking_from_product and session.product_id:
+            message = self.env._(
+                "No transfer of %(type)s ready to capture %(product)s",
+                type=self.display_name,
+                product=session.product_id.display_name,
+            )
+        else:
+            message = self.env._(
+                "Open a transfer of %(type)s to capture quantities",
+                type=self.display_name,
+            )
+        return session._capture_fail(message, "info")
 
     def action_capture_new_picking(self):
         """Open the capture screen on a new unplanned transfer"""

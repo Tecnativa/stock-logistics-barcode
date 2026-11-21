@@ -1,6 +1,7 @@
 # Copyright 2026 Tecnativa - Carlos Dauden
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
 from odoo import models
+from odoo.tools.misc import formatLang
 
 
 class StockCaptureDocument(models.AbstractModel):
@@ -242,7 +243,13 @@ class StockCaptureDocument(models.AbstractModel):
         product = session.product_id
         moves = self._capture_candidate_moves(session)
         if not moves and not session.profile_id.allow_not_demanded_product:
-            return session._capture_fail(self.env._("Product not demanded"))
+            return session._capture_fail(
+                self.env._(
+                    "%(product)s is not demanded in %(document)s",
+                    product=product.display_name,
+                    document=self.display_name,
+                )
+            )
         if product.tracking == "serial" and (session.lot_id or session.lot_name):
             serial_lines = self._capture_moves().move_line_ids.filtered(
                 lambda ml: (
@@ -254,20 +261,38 @@ class StockCaptureDocument(models.AbstractModel):
                 )
             )
             if serial_lines:
+                serial = session.lot_id.name or session.lot_name
                 session.lot_id = session.lot_name = False
-                return session._capture_fail(self.env._("S/N Already in picking"))
+                return session._capture_fail(
+                    self.env._(
+                        "Serial number %(serial)s is already captured in %(document)s",
+                        serial=serial,
+                        document=self.display_name,
+                    )
+                )
         if session.env.context.get("capture_force"):
             return True
         uom = session.uom_id or product.uom_id
         quantity = uom._compute_quantity(session.quantity, product.uom_id)
-        if (
-            session.capture_kind != "incoming"
+        available = (
+            session._capture_available()
+            if session.capture_kind != "incoming"
             and not session.profile_id.allow_negative_quant
             and session.location_id.usage == "internal"
-            and product.uom_id.compare(quantity, session._capture_available()) > 0
-        ):
+            else None
+        )
+        if available is not None and product.uom_id.compare(quantity, available) > 0:
             return session._capture_fail(
-                self.env._("Quantities not available in location")
+                self.env._(
+                    "Only %(available)s %(uom)s of %(product)s available in "
+                    "%(location)s",
+                    available=formatLang(
+                        self.env, max(available, 0.0), dp="Product Unit"
+                    ),
+                    uom=product.uom_id.name,
+                    product=product.display_name,
+                    location=session.location_id.display_name,
+                )
             )
         if moves and not session.profile_id.allow_over_demand:
             pending = sum(
@@ -280,7 +305,14 @@ class StockCaptureDocument(models.AbstractModel):
                 session.force_visible = True
                 session._capture_focus("quantity")
                 return session._capture_fail(
-                    self.env._("Quantities scanned are higher than necessary.")
+                    self.env._(
+                        "More than the %(pending)s %(uom)s pending: change the "
+                        "quantity or capture it anyway",
+                        pending=formatLang(
+                            self.env, max(pending, 0.0), dp="Product Unit"
+                        ),
+                        uom=product.uom_id.name,
+                    )
                 )
         return True
 

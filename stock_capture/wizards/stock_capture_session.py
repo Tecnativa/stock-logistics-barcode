@@ -306,6 +306,15 @@ class StockCaptureSession(models.TransientModel):
             return not (self.lot_id or self.lot_name)
         return not self[field.field_name]
 
+    def _capture_step_names(self):
+        """Names of the fields read in the current step, to say what the screen
+        waits for"""
+        return ", ".join(
+            self.profile_id.field_ids.filtered(
+                lambda f: f.step == self.step and f.to_scan
+            ).mapped("name")
+        )
+
     def _capture_update_step(self):
         """The step is the one of the first required field to fill"""
         required = self.profile_id.field_ids.filtered("required")
@@ -410,10 +419,14 @@ class StockCaptureSession(models.TransientModel):
                 self.feedback_sound = "ko"
                 return False
         if not found:
+            names = self._capture_step_names()
             if self.profile_id.ignore_filled_fields:
-                message = self.env._("Barcode not found or field already filled")
+                message = self.env._(
+                    "Barcode not found or its field already filled: read %(fields)s",
+                    fields=names,
+                )
             else:
-                message = self.env._("Barcode not found with this screen values")
+                message = self.env._("Barcode not found: read %(fields)s", fields=names)
             return self._capture_fail(message)
         return self._capture_after_read()
 
@@ -530,9 +543,17 @@ class StockCaptureSession(models.TransientModel):
         if not product:
             return False
         if not self._capture_allowed_product(product):
-            self._capture_message(
-                self.env._("The product type is not allowed"), "danger"
-            )
+            if product.type != "consu":
+                message = self.env._(
+                    "%(product)s is not a good and cannot be captured",
+                    product=product.display_name,
+                )
+            else:
+                message = self.env._(
+                    "%(product)s does not track inventory and cannot be counted",
+                    product=product.display_name,
+                )
+            self._capture_message(message, "danger")
             return False
         self._capture_set_product(product)
         if self._capture_fill_from_stock_active():
@@ -577,7 +598,8 @@ class StockCaptureSession(models.TransientModel):
         lots = self.env["stock.lot"].search(domain)
         if len(lots) > 1:
             self._capture_message(
-                self.env._("More than one lot found\nScan product before"), "danger"
+                self.env._("Several products have this lot: read the product first"),
+                "danger",
             )
             return False
         if not lots:
@@ -598,7 +620,10 @@ class StockCaptureSession(models.TransientModel):
             ):
                 self.lot_id = self.lot_name = False
                 self._capture_message(
-                    self.env._("No stock available for this lot with screen values"),
+                    self.env._(
+                        "Lot %(lot)s has no stock with the values on the screen",
+                        lot=lots.name,
+                    ),
                     "danger",
                 )
                 return False
@@ -934,7 +959,14 @@ class StockCaptureSession(models.TransientModel):
         )
         if self.quantity > limit:
             # A barcode read into the quantity field
-            return self._capture_fail(self.env._("The quantity is huge"))
+            return self._capture_fail(
+                self.env._(
+                    "The quantity %(quantity)s is over the limit of %(limit)s: "
+                    "check that no barcode was read into the quantity",
+                    quantity=formatLang(self.env, self.quantity, dp="Product Unit"),
+                    limit=formatLang(self.env, limit, dp="Product Unit"),
+                )
+            )
         return True
 
     def _capture_check_guided(self):
@@ -943,35 +975,36 @@ class StockCaptureSession(models.TransientModel):
             return True
         card_line = self.card_line_id
         checks = [
-            (
-                "product_id",
-                card.product_id,
-                self.product_id,
-                self.env._("Wrong product"),
-            ),
+            ("product_id", card.product_id, self.product_id),
             (
                 "location_id",
                 card_line.location_id if card_line else self.location_id,
                 self.location_id,
-                self.env._("Wrong location"),
             ),
-            (
-                "location_dest_id",
-                card.location_dest_id,
-                self.location_dest_id,
-                self.env._("Wrong location dest"),
-            ),
+            ("location_dest_id", card.location_dest_id, self.location_dest_id),
         ]
         if card.product_id.tracking and card_line:
-            checks.append(
-                ("lot_id", card_line.lot_id, self.lot_id, self.env._("Wrong lot"))
-            )
-        for field_name, expected, value, message in checks:
+            checks.append(("lot_id", card_line.lot_id, self.lot_id))
+        for field_name, expected, value in checks:
             if value != expected and self.profile_id._get_field(field_name).forced:
                 if field_name == "product_id":
                     self.quantity = 0.0
-                return self._capture_fail(message)
+                return self._capture_fail(
+                    self._capture_wrong_value_message(field_name, expected)
+                )
         return True
+
+    def _capture_wrong_value_message(self, field_name, expected):
+        """Message of a value rejected in guided mode, saying what the card
+        expects"""
+        expected = expected.display_name or "-"
+        if field_name == "product_id":
+            return self.env._("Wrong product: read %(expected)s", expected=expected)
+        if field_name == "location_id":
+            return self.env._("Wrong location: read %(expected)s", expected=expected)
+        if field_name == "location_dest_id":
+            return self.env._("Wrong destination: read %(expected)s", expected=expected)
+        return self.env._("Wrong lot: read %(expected)s", expected=expected)
 
     def action_confirm(self):
         """Capture the values read, e.g. when confirmed by hand"""
@@ -1014,29 +1047,48 @@ class StockCaptureSession(models.TransientModel):
         records = document._capture_apply(self)
         if not records:
             if self.message_type == "success":
-                self._capture_fail(self.env._("Product not demanded"))
+                self._capture_fail(
+                    self.env._(
+                        "%(product)s is not demanded in %(document)s",
+                        product=self.product_id.display_name,
+                        document=document.display_name,
+                    )
+                )
             self.feedback_sound = "ko"
             return False
         self.force_visible = False
         self._capture_after_capture(records)
-        if manual:
-            self._capture_message(self.env._("Manual entry OK"), "success")
         if switched:
             # The screen shows the transfer found from the product
             return self._capture_action()
         return records
 
-    def _capture_after_capture(self, records):
-        """Hook after a reading is captured (labels, sounds...)"""
-        self._capture_message(
+    def _capture_captured_message(self, records):
+        """What the last reading captured: quantity, product, lot and the
+        destination package it went to, e.g. a new package per capture"""
+        parts = [
             self.env._(
                 "%(quantity)s %(uom)s of %(product)s",
                 quantity=formatLang(self.env, self.quantity, dp="Product Unit"),
                 uom=(self.uom_id or self.product_id.uom_id).name,
                 product=self.product_id.display_name,
-            ),
-            "success",
-        )
+            )
+        ]
+        lot_name = self.lot_id.name or self.lot_name
+        if lot_name and self.product_id.tracking:
+            parts.append(self.env._("lot %(lot)s", lot=lot_name))
+        packages = self.result_package_id
+        if isinstance(records, models.BaseModel) and (
+            "result_package_id" in records._fields
+        ):
+            packages |= records.result_package_id
+        if len(packages) == 1:
+            parts.append(self.env._("package %(package)s", package=packages.name))
+        return ", ".join(parts)
+
+    def _capture_after_capture(self, records):
+        """Hook after a reading is captured (labels, sounds...)"""
+        self._capture_message(self._capture_captured_message(records), "success")
         keep = (
             self.profile_id.keep_screen_values
             and (self.card_line_id or self.card_move_id)
@@ -1517,7 +1569,13 @@ class StockCaptureSession(models.TransientModel):
             )
         )
         if not moves:
-            raise UserError(self.env._("No pending operations for this product"))
+            raise UserError(
+                self.env._(
+                    "%(product)s has no pending operations in %(document)s",
+                    product=self.product_id.display_name,
+                    document=self.document_name,
+                )
+            )
         move = (
             moves.filtered(lambda m: m.move_line_ids.filtered(lambda ml: not ml.picked))
             or moves

@@ -59,7 +59,9 @@ class StockLocation(models.Model):
         ):
             return session._capture_fail(
                 self.env._(
-                    "Inventory line with more than one unit in serial tracked product"
+                    "%(product)s is tracked by serial number: count one unit "
+                    "per serial number",
+                    product=product.display_name,
                 )
             )
         return True
@@ -90,8 +92,9 @@ class StockLocation(models.Model):
             ):
                 return session._capture_fail(
                     self.env._(
-                        "Inventory line with more than one unit in serial tracked "
-                        "product"
+                        "Serial number %(serial)s of %(product)s is already counted",
+                        serial=lot.name or session.lot_name,
+                        product=product.display_name,
                     )
                 )
             if (

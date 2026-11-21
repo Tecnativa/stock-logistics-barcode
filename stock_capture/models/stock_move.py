@@ -120,8 +120,9 @@ class StockMove(models.Model):
         if locked:
             raise UserError(
                 self.env._(
-                    "The user %(user)s is already capturing this operation",
+                    "%(user)s is already capturing %(product)s: wait until they finish",
                     user=locked[:1].capture_user_id.name,
+                    product=locked[:1].product_id.display_name,
                 )
             )
         self.capture_user_id = self.env.user
