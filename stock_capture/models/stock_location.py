@@ -46,6 +46,18 @@ class StockLocation(models.Model):
         ]
 
     def _capture_check(self, session):
+        location = session.location_id or self
+        if not location._child_of(self):
+            # Not listed nor applied by this screen: counted quants are
+            # searched in the location of the screen
+            return session._capture_fail(
+                self.env._(
+                    "%(location)s is not inside %(counted)s, the location counted "
+                    "on this screen: read a location inside it",
+                    location=location.display_name,
+                    counted=self.display_name,
+                )
+            )
         product = session.product_id
         if not product.is_storable:
             return session._capture_fail(

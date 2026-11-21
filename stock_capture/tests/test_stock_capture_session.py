@@ -626,6 +626,28 @@ class TestStockCaptureSession(TransactionCase):
         self.assertEqual(quant.inventory_quantity, 1)
         self.assertTrue(quant.inventory_quantity_set)
 
+    def test_inventory_location_outside(self):
+        """A location outside the one of the inventory screen is not counted:
+        the screen would neither list nor apply its counts"""
+        self.env["stock.location"].create(
+            {
+                "name": "Capture outside",
+                "barcode": "CAPTURE-OUTSIDE",
+                "location_id": self.warehouse.view_location_id.location_id.id,
+            }
+        )
+        session = self._open(self.stock_location)
+        result = self._scan(session, "CAPTURE-OUTSIDE", "1234567890128")
+        self.assertEqual(result["sound"], "ko")
+        self.assertFalse(
+            self.env["stock.quant"].search(
+                [
+                    ("product_id", "=", self.product.id),
+                    ("location_id.name", "=", "Capture outside"),
+                ]
+            )
+        )
+
     def test_inventory_serial(self):
         product = self.env["product.product"].create(
             {
