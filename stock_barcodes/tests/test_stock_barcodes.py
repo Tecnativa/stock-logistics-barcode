@@ -3,7 +3,7 @@
 from lxml import etree
 
 from odoo import Command
-from odoo.tests import HttpCase, tagged
+from odoo.tests import HttpCase, new_test_user, tagged
 
 
 @tagged("post_install", "-at_install")
@@ -114,16 +114,19 @@ class TestStockBarcodes(HttpCase):
         self.assertEqual(len(session.card_line_ids), 2)
 
     def test_main_menu(self):
-        tiles = self.env["stock.barcodes.action"].get_main_menu()
+        # A warehouse user, who cannot read window actions
+        user = new_test_user(
+            self.env, login="stock_user", groups="stock.group_stock_user"
+        )
+        BarcodesAction = self.env["stock.barcodes.action"].with_user(user)
+        tiles = BarcodesAction.get_main_menu()
         deliveries = next(t for t in tiles if t["name"] == "Deliveries")
         self.assertGreaterEqual(deliveries["count"], 1)
-        action = (
-            self.env["stock.barcodes.action"].browse(deliveries["id"]).open_action()
-        )
+        action = BarcodesAction.browse(deliveries["id"]).open_action()
         self.assertEqual(action["res_model"], "stock.picking.type")
         self.assertTrue(action["context"]["search_default_capture_outgoing"])
         inventory = self.env.ref("stock_barcodes.stock_barcodes_action_inventory")
-        action = inventory.open_action()
+        action = inventory.with_user(user).open_action()
         session = self.env[action["res_model"]].browse(action["res_id"])
         self.assertEqual(session._capture_document(), self.stock)
 

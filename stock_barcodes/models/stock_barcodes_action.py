@@ -76,7 +76,8 @@ class StockBarcodesAction(models.Model):
     @api.depends("domain", "count_model", "action_window_id")
     def _compute_count_elements(self):
         for action in self:
-            model = action.count_model or action.action_window_id.res_model
+            # Only administrators can read window actions since 20.0
+            model = action.count_model or action.action_window_id.sudo().res_model
             if not model or not action.domain or action.domain == "[]":
                 action.count_elements = 0
                 continue
