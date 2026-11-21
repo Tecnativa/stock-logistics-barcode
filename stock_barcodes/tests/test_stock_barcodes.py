@@ -130,6 +130,18 @@ class TestStockBarcodes(HttpCase):
         session = self.env[action["res_model"]].browse(action["res_id"])
         self.assertEqual(session._capture_document(), self.stock)
 
+    def test_ready_transfers_help(self):
+        action = self.env.ref("stock.picking_type_out").action_barcode_ready_pickings()
+        Picking = self.env["stock.picking"].with_context(**action["context"])
+        help_message = Picking.get_empty_list_help("")
+        self.assertIn("No transfers ready to read", help_message)
+        # Not the stock help offering to install the barcode application
+        self.assertNotIn("action_install_barcode", help_message)
+        self.assertIn(
+            "action_install_barcode",
+            self.env["stock.picking"].get_empty_list_help(""),
+        )
+
     def test_action_barcode(self):
         inventory = self.env.ref("stock_barcodes.stock_barcodes_action_inventory")
         inventory.barcode = "MENU-INVENTORY"

@@ -64,6 +64,8 @@
         <field
             name="domain"
         >[('state', 'in', ('confirmed', 'waiting', 'assigned'))]</field>
-        <field name="context">{'search_default_available': 1}</field>
+        <field
+            name="context"
+        >{'search_default_available': 1, 'stock_barcodes_transfers': True}</field>
     </record>
 </odoo>

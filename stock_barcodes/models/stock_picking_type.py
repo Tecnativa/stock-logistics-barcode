@@ -24,6 +24,7 @@ class StockPickingType(models.Model):
         action["display_name"] = self.display_name
         action["context"] = {
             "search_default_available": 1,
+            "stock_barcodes_transfers": True,
             "search_default_picking_type_id": [self.id],
             "default_picking_type_id": self.id,
         }
