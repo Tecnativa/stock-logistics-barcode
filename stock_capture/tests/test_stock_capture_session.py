@@ -615,6 +615,17 @@ class TestStockCaptureSession(TransactionCase):
         action = session.action_validate()
         self.assertEqual(action["context"]["default_quant_ids"], [quant.id])
 
+    def test_inventory_location_read(self):
+        # The Inventory profile counts in the location read, not only in the
+        # location the screen was opened on
+        session = self._open(self.stock_location)
+        self._scan(session, "CAPTURE-SHELF", "1234567890128")
+        quant = self.env["stock.quant"].search(
+            [("product_id", "=", self.product.id), ("location_id", "=", self.shelf.id)]
+        )
+        self.assertEqual(quant.inventory_quantity, 1)
+        self.assertTrue(quant.inventory_quantity_set)
+
     def test_inventory_serial(self):
         product = self.env["product.product"].create(
             {

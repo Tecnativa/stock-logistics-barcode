@@ -349,9 +349,9 @@
         model="stock.capture.profile.field"
     >
         <field name="profile_id" ref="stock_capture_profile_inventory" />
-        <field name="name">Source</field>
+        <field name="name">Location</field>
         <field name="field_name">location_id</field>
-        <field name="step" eval="1" />
+        <field name="step" eval="2" />
         <field name="sequence" eval="10" />
         <field name="to_scan" eval="True" />
         <field name="required" eval="True" />
