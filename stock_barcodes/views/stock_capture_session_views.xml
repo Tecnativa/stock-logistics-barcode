@@ -37,6 +37,7 @@
                         name="action_open_document"
                         type="object"
                         string="Open"
+                        title="Open the document in its own form"
                         invisible="capture_kind == 'inventory'"
                     />
                     <button
@@ -66,6 +67,7 @@
                     <field name="keep_result_package" invisible="1" />
                     <field name="show_detailed_operations" invisible="1" />
                     <field name="location_stock_count" invisible="1" />
+                    <field name="card_filter" invisible="1" />
                     <div class="o_stock_barcodes_document">
                         <h3 class="mb-0">
                             <field name="document_name" readonly="1" />
@@ -103,7 +105,7 @@
                             name="action_manual_entry"
                             type="object"
                             icon="keyboard"
-                            title="Manual entry"
+                            title="Back to reading barcodes"
                             class="btn btn-primary"
                             invisible="not manual_entry"
                         />
@@ -111,7 +113,7 @@
                             name="action_clean"
                             type="object"
                             icon="backspace"
-                            title="Clean"
+                            title="Clear the values read"
                             class="btn btn-warning"
                         />
                         <button
@@ -160,18 +162,46 @@
                             name="action_toggle_card_filter"
                             type="object"
                             icon="visibility"
-                            title="Show captured or pending"
+                            title="Show the captured ones"
                             class="btn btn-secondary"
+                            invisible="card_filter != 'pending'"
+                        />
+                        <button
+                            name="action_toggle_card_filter"
+                            type="object"
+                            icon="visibility"
+                            title="Show the pending ones"
+                            class="btn btn-secondary"
+                            invisible="card_filter == 'pending'"
                         />
                         <button
                             name="action_toggle_detailed_operations"
                             type="object"
                             icon="checklist"
-                            title="Captured detailed operations"
+                            title="Show the captured detailed operations"
                             class="btn btn-secondary"
-                            invisible="capture_kind == 'inventory'"
+                            invisible="capture_kind == 'inventory' or show_detailed_operations"
                         />
-                        <span class="o_stock_barcodes_count badge text-bg-info">
+                        <button
+                            name="action_toggle_detailed_operations"
+                            type="object"
+                            icon="checklist"
+                            title="Hide the captured detailed operations"
+                            class="btn btn-primary"
+                            invisible="capture_kind == 'inventory' or not show_detailed_operations"
+                        />
+                        <span
+                            class="o_stock_barcodes_count badge text-bg-info"
+                            title="Operations in the list"
+                            invisible="capture_kind == 'inventory'"
+                        >
+                            <field name="card_count" />
+                        </span>
+                        <span
+                            class="o_stock_barcodes_count badge text-bg-info"
+                            title="Products counted"
+                            invisible="capture_kind != 'inventory'"
+                        >
                             <field name="card_count" />
                         </span>
                     </div>
@@ -312,8 +342,15 @@
                                         context="{'capture_location_field': 'location_dest_id', 'capture_location_reverse': True}"
                                     />
                                 </div>
-                                <label for="quantity" />
-                                <div class="o_row">
+                                <!-- No quantity to show before a product is read, unless typed first -->
+                                <label
+                                    for="quantity"
+                                    invisible="not product_id and not manual_entry and not manual_quantity and not manual_confirm"
+                                />
+                                <div
+                                    class="o_row"
+                                    invisible="not product_id and not manual_entry and not manual_quantity and not manual_confirm"
+                                >
                                     <field
                                         name="quantity"
                                         widget="numeric_step"
@@ -373,10 +410,27 @@
                     <div class="o_stock_barcodes_guided_on" invisible="not guided" />
                     <separator
                         string="Pending operations"
-                        invisible="not card_move_ids and not card_line_ids"
+                        invisible="card_filter != 'pending' or (not card_move_ids and not card_line_ids)"
                     />
+                    <separator
+                        string="Captured operations"
+                        invisible="card_filter != 'done' or (not card_move_ids and not card_line_ids)"
+                    />
+                    <separator
+                        string="Operations"
+                        invisible="card_filter != 'all' or (not card_move_ids and not card_line_ids)"
+                    />
+                    <div
+                        class="text-muted o_stock_barcodes_no_cards"
+                        invisible="capture_kind == 'inventory' or card_filter != 'pending' or card_count or not can_validate"
+                    >Nothing left to read: validate to finish.</div>
+                    <div
+                        class="text-muted o_stock_barcodes_no_cards"
+                        invisible="capture_kind == 'inventory' or card_filter != 'done' or card_count"
+                    >Nothing captured yet.</div>
                     <field
                         name="card_move_ids"
+                        widget="stock_barcodes_cards"
                         mode="list,kanban"
                         nolabel="1"
                         readonly="1"
@@ -415,7 +469,10 @@
                                             <field name="capture_lot_names" />
                                         </div>
                                         <div class="d-flex align-items-center gap-1">
-                                            <span class="o_stock_barcodes_captured">
+                                            <span
+                                                class="o_stock_barcodes_captured"
+                                                title="Done / Demand"
+                                            >
                                                 <field name="captured_quantity" />
                                             </span>
                                             <span>/</span>
@@ -496,6 +553,7 @@
                                 name="capture_lot_names"
                                 string="Lots"
                                 optional="show"
+                                options="{'hide_if_empty': True}"
                             />
                             <field name="product_uom_qty" string="Demand" />
                             <field name="captured_quantity" string="Done" />
@@ -539,6 +597,7 @@
                     </field>
                     <field
                         name="card_line_ids"
+                        widget="stock_barcodes_cards"
                         mode="list,kanban"
                         nolabel="1"
                         readonly="1"
@@ -583,7 +642,10 @@
                                             />
                                         </div>
                                         <div class="d-flex align-items-center gap-1">
-                                            <span class="o_stock_barcodes_captured">
+                                            <span
+                                                class="o_stock_barcodes_captured"
+                                                title="Done / Demand"
+                                            >
                                                 <field name="capture_card_captured" />
                                             </span>
                                             <span>/</span>
@@ -645,11 +707,17 @@
                                 string="To"
                                 optional="hide"
                             />
-                            <field name="lot_id" groups="stock.group_production_lot" />
+                            <field
+                                name="lot_id"
+                                string="Lot/Serial"
+                                groups="stock.group_production_lot"
+                                options="{'hide_if_empty': True}"
+                            />
                             <field
                                 name="package_id"
                                 groups="stock.group_tracking_lot"
                                 optional="show"
+                                options="{'hide_if_empty': True}"
                             />
                             <field name="capture_card_quantity" string="Demand" />
                             <field name="capture_card_captured" string="Done" />
@@ -684,6 +752,22 @@
                             />
                         </list>
                     </field>
+                    <separator
+                        string="Counted"
+                        invisible="capture_kind != 'inventory' or card_filter == 'pending' or not card_quant_ids"
+                    />
+                    <separator
+                        string="To count"
+                        invisible="capture_kind != 'inventory' or card_filter != 'pending' or not card_quant_ids"
+                    />
+                    <div
+                        class="text-muted o_stock_barcodes_no_cards"
+                        invisible="capture_kind != 'inventory' or card_filter == 'pending' or card_quant_ids"
+                    >Nothing counted yet: read the products of the location.</div>
+                    <div
+                        class="text-muted o_stock_barcodes_no_cards"
+                        invisible="capture_kind != 'inventory' or card_filter != 'pending' or card_quant_ids"
+                    >Nothing left to count.</div>
                     <field
                         name="card_quant_ids"
                         nolabel="1"
@@ -720,7 +804,10 @@
                                             />
                                         </div>
                                         <div class="d-flex align-items-center gap-1">
-                                            <span class="o_stock_barcodes_captured">
+                                            <span
+                                                class="o_stock_barcodes_captured"
+                                                title="Counted / On hand"
+                                            >
                                                 <field name="inventory_quantity" />
                                             </span>
                                             <span>/</span>
@@ -768,6 +855,7 @@
                     />
                     <field
                         name="captured_line_ids"
+                        widget="stock_barcodes_cards"
                         nolabel="1"
                         readonly="1"
                         invisible="not show_detailed_operations or not captured_line_ids"
@@ -775,12 +863,18 @@
                     >
                         <list create="0" delete="0" no_open="1">
                             <field name="product_id" />
-                            <field name="lot_id" groups="stock.group_production_lot" />
+                            <field
+                                name="lot_id"
+                                string="Lot/Serial"
+                                groups="stock.group_production_lot"
+                                options="{'hide_if_empty': True}"
+                            />
                             <field name="location_id" />
                             <field name="location_dest_id" />
                             <field
                                 name="result_package_id"
                                 groups="stock.group_tracking_lot"
+                                options="{'hide_if_empty': True}"
                             />
                             <field name="quantity" />
                             <field name="uom_id" groups="uom.group_uom" />

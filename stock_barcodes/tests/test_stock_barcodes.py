@@ -12,7 +12,8 @@ class TestStockBarcodes(HttpCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.env.ref("base.user_admin").group_ids = [
-            Command.link(cls.env.ref("stock.group_production_lot").id)
+            Command.link(cls.env.ref("stock.group_production_lot").id),
+            Command.link(cls.env.ref("stock.group_tracking_lot").id),
         ]
         cls.stock = cls.env.ref("stock.warehouse0").lot_stock_id
         customers = cls.env.ref("stock.stock_location_customers")

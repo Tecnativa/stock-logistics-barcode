@@ -9,6 +9,10 @@ const PRODUCT_ROW = `${TABLE} .o_data_row:has(td[name='product_id']:contains('To
 registry.category("web_tour.tours").add("stock_barcodes_scan", {
     steps: () => [
         {
+            content: "Lots shown, empty package column and blank rows hidden",
+            trigger: `${TABLE}:has(th[data-name='lot_id']):not(:has(th[data-name='package_id'])) tbody:not(:has(tr:not(.o_data_row)))`,
+        },
+        {
             content: "Read the product barcode",
             trigger: ".o_stock_barcodes_input",
             run: "edit 1234567890128 && press Enter",

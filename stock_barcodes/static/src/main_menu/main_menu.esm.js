@@ -45,9 +45,13 @@ export class StockBarcodesMainMenu extends Component {
         if (action) {
             await this.action.doAction(action);
         } else {
-            this.notification.add(_t("Barcode %s not found", barcode), {
-                type: "danger",
-            });
+            this.notification.add(
+                _t(
+                    "No action has the barcode %s: read the barcode of a tile.",
+                    barcode
+                ),
+                {type: "danger"}
+            );
         }
     }
 }
