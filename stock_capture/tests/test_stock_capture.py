@@ -242,6 +242,36 @@ class TestStockCapture(TransactionCase):
         self.assertFalse(move.move_line_ids.picked)
         self.assertEqual(self._reserved(self.product), 10.0)
 
+    def test_set_quantity_on_a_receipt_keeps_it_ready(self):
+        """A receipt line captured for less keeps its move ready: the rest is
+        not reserved from stock, so creating it does not recompute the state"""
+        supplier_location = self.env.ref("stock.stock_location_suppliers")
+        picking = self.env["stock.picking"].create(
+            {
+                "picking_type_id": self.env.ref("stock.picking_type_in").id,
+                "location_id": supplier_location.id,
+                "location_dest_id": self.stock_location.id,
+                "move_ids": [
+                    Command.create(
+                        {
+                            "product_id": self.product.id,
+                            "product_uom_qty": 12.0,
+                            "location_id": supplier_location.id,
+                            "location_dest_id": self.stock_location.id,
+                        }
+                    )
+                ],
+            }
+        )
+        picking.action_confirm()
+        move = picking.move_ids
+        self.assertEqual(move.state, "assigned")
+        move.move_line_ids._capture_set_quantity(2.5)
+        self.assertEqual(self._lines(move, True).quantity, 2.5)
+        self.assertEqual(self._lines(move, False).quantity, 9.5)
+        self.assertEqual(move.state, "assigned")
+        self.assertEqual(picking.state, "assigned")
+
     def test_set_quantity_partially_and_back(self):
         """A partial capture split from its line joins it again when it is
         captured for less or undone"""

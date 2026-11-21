@@ -143,16 +143,30 @@ class StockMoveLine(models.Model):
             return target
         quantity = move.uom_id._compute_quantity(quantity, self.uom_id, round=False)
         if self.uom_id.compare(quantity, self.quantity) < 0:
-            rest = self._split(quantity, package.id)
-            # Odoo creates the line picked when the move already is
-            if rest.picked:
-                rest.picked = False
+            self._capture_split(quantity, package.id)
         elif self.result_package_id != package:
             self.result_package_id = package
         if self.location_dest_id != dest:
             self.location_dest_id = dest
         self.picked = True
         return self
+
+    def _capture_split(self, quantity, package_id):
+        """Keep ``quantity``, expressed in the line UoM, on this line and the
+        rest on a new unpicked line.
+
+        Odoo creates the new line picked when the move already is, and only
+        recomputes the move state on create when the line reserves stock: the
+        move of a split receipt line would stay partially available with its
+        whole demand on its lines.
+
+        :return: the new line
+        """
+        rest = self._split(quantity, package_id)
+        if rest.picked:
+            rest.picked = False
+        self.move_id._recompute_state()
+        return rest
 
     def _capture_undo(self, quantity=None, merge=True):
         """Undo a quantity, expressed in the line UoM, captured on this line.
@@ -185,8 +199,7 @@ class StockMoveLine(models.Model):
             self.picked = False
             return
         if not sibling and self.uom_id.is_zero(release):
-            rest = self._split(self.quantity - quantity, self.result_package_id.id)
-            rest.picked = False
+            self._capture_split(self.quantity - quantity, self.result_package_id.id)
             return
         if not self.uom_id.is_zero(keep):
             if sibling:
@@ -225,10 +238,7 @@ class StockMoveLine(models.Model):
             return self.exists()
         if not self.picked:
             if self.uom_id.compare(quantity, self.quantity) < 0:
-                rest = self._split(quantity, self.result_package_id.id)
-                # Odoo creates the line picked when the move already is
-                if rest.picked:
-                    rest.picked = False
+                self._capture_split(quantity, self.result_package_id.id)
             self.picked = True
         elif self.uom_id.compare(quantity, self.quantity) < 0:
             self._capture_undo(self.quantity - quantity)
