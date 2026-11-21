@@ -6,14 +6,22 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-17 20:42+0000\n"
-"PO-Revision-Date: 2026-10-17 20:42+0000\n"
+"POT-Creation-Date: 2026-11-21 10:53+0000\n"
+"PO-Revision-Date: 2026-11-21 10:53+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: stock_capture
+#. odoo-python
+#: code:addons/stock_capture/models/stock_location.py:0
+msgid ""
+"%(location)s is not inside %(counted)s, the location counted on this screen:"
+" read a location inside it"
+msgstr ""
 
 #. module: stock_capture
 #. odoo-python
@@ -24,7 +32,45 @@ msgstr ""
 #. module: stock_capture
 #. odoo-python
 #: code:addons/stock_capture/wizards/stock_capture_session.py:0
+msgid "%(product)s does not track inventory and cannot be counted"
+msgstr ""
+
+#. module: stock_capture
+#. odoo-python
+#: code:addons/stock_capture/wizards/stock_capture_session.py:0
+msgid "%(product)s has no pending operations in %(document)s"
+msgstr ""
+
+#. module: stock_capture
+#. odoo-python
+#: code:addons/stock_capture/wizards/stock_capture_session.py:0
+msgid "%(product)s is not a good and cannot be captured"
+msgstr ""
+
+#. module: stock_capture
+#. odoo-python
+#: code:addons/stock_capture/models/stock_capture_document.py:0
+#: code:addons/stock_capture/wizards/stock_capture_session.py:0
+msgid "%(product)s is not demanded in %(document)s"
+msgstr ""
+
+#. module: stock_capture
+#. odoo-python
+#: code:addons/stock_capture/models/stock_location.py:0
+msgid ""
+"%(product)s is tracked by serial number: count one unit per serial number"
+msgstr ""
+
+#. module: stock_capture
+#. odoo-python
+#: code:addons/stock_capture/wizards/stock_capture_session.py:0
 msgid "%(quantity)s %(uom)s of %(product)s"
+msgstr ""
+
+#. module: stock_capture
+#. odoo-python
+#: code:addons/stock_capture/models/stock_move.py:0
+msgid "%(user)s is already capturing %(product)s: wait until they finish"
 msgstr ""
 
 #. module: stock_capture
@@ -339,13 +385,13 @@ msgstr ""
 #. module: stock_capture
 #. odoo-python
 #: code:addons/stock_capture/wizards/stock_capture_session.py:0
-msgid "Barcode not found or field already filled"
+msgid "Barcode not found or its field already filled: read %(fields)s"
 msgstr ""
 
 #. module: stock_capture
 #. odoo-python
 #: code:addons/stock_capture/wizards/stock_capture_session.py:0
-msgid "Barcode not found with this screen values"
+msgid "Barcode not found: read %(fields)s"
 msgstr ""
 
 #. module: stock_capture
@@ -362,7 +408,8 @@ msgstr ""
 #: model:ir.model.fields,help:stock_capture.field_stock_picking_type__capture_profile_id
 msgid ""
 "Behaviour of the capture screens (barcodes...) on this operation type and "
-"its transfers."
+"its transfers. When empty, the default profile of its type of operation is "
+"used: Receipt, Delivery or Internal Transfer, and Operation for the rest."
 msgstr ""
 
 #. module: stock_capture
@@ -580,6 +627,11 @@ msgstr ""
 #. module: stock_capture
 #: model:ir.model.fields,field_description:stock_capture.field_stock_capture_session__card_line_id
 msgid "Current Detailed Card"
+msgstr ""
+
+#. module: stock_capture
+#: model_terms:ir.ui.view,arch_db:stock_capture.view_picking_type_form
+msgid "Default profile of its type"
 msgstr ""
 
 #. module: stock_capture
@@ -859,12 +911,6 @@ msgid "Inventory Location"
 msgstr ""
 
 #. module: stock_capture
-#. odoo-python
-#: code:addons/stock_capture/models/stock_location.py:0
-msgid "Inventory line with more than one unit in serial tracked product"
-msgstr ""
-
-#. module: stock_capture
 #: model:ir.model.fields,field_description:stock_capture.field_stock_move__is_capture_locked
 msgid "Is Capture Locked"
 msgstr ""
@@ -939,6 +985,7 @@ msgstr ""
 
 #. module: stock_capture
 #: model:ir.model.fields,field_description:stock_capture.field_stock_capture_product_info_line__location_id
+#: model:stock.capture.profile.field,name:stock_capture.stock_capture_profile_inventory_location_id
 msgid "Location"
 msgstr ""
 
@@ -1000,6 +1047,12 @@ msgid "Lot"
 msgstr ""
 
 #. module: stock_capture
+#. odoo-python
+#: code:addons/stock_capture/wizards/stock_capture_session.py:0
+msgid "Lot %(lot)s has no stock with the values on the screen"
+msgstr ""
+
+#. module: stock_capture
 #: model:ir.model.fields,field_description:stock_capture.field_stock_capture_session__lot_id
 #: model:ir.model.fields.selection,name:stock_capture.selection__stock_capture_profile_field__field_name__lot_id
 msgid "Lot/Serial Number"
@@ -1045,12 +1098,6 @@ msgid "Manual Quantity"
 msgstr ""
 
 #. module: stock_capture
-#. odoo-python
-#: code:addons/stock_capture/wizards/stock_capture_session.py:0
-msgid "Manual entry OK"
-msgstr ""
-
-#. module: stock_capture
 #: model:ir.model.fields,field_description:stock_capture.field_stock_capture_session__message
 msgid "Message"
 msgstr ""
@@ -1062,10 +1109,10 @@ msgstr ""
 
 #. module: stock_capture
 #. odoo-python
-#: code:addons/stock_capture/wizards/stock_capture_session.py:0
+#: code:addons/stock_capture/models/stock_capture_document.py:0
 msgid ""
-"More than one lot found\n"
-"Scan product before"
+"More than the %(pending)s %(uom)s pending: change the quantity or capture it"
+" anyway"
 msgstr ""
 
 #. module: stock_capture
@@ -1087,20 +1134,8 @@ msgstr ""
 
 #. module: stock_capture
 #. odoo-python
-#: code:addons/stock_capture/wizards/stock_capture_session.py:0
-msgid "No pending operations for this product"
-msgstr ""
-
-#. module: stock_capture
-#. odoo-python
 #: code:addons/stock_capture/models/stock_picking_type.py:0
-msgid "No picking selected"
-msgstr ""
-
-#. module: stock_capture
-#. odoo-python
-#: code:addons/stock_capture/wizards/stock_capture_session.py:0
-msgid "No stock available for this lot with screen values"
+msgid "No transfer of %(type)s ready to capture %(product)s"
 msgstr ""
 
 #. module: stock_capture
@@ -1129,6 +1164,18 @@ msgstr ""
 #. module: stock_capture
 #: model:ir.model.fields,field_description:stock_capture.field_stock_capture_product_info__qty_available
 msgid "On Hand"
+msgstr ""
+
+#. module: stock_capture
+#. odoo-python
+#: code:addons/stock_capture/models/stock_capture_document.py:0
+msgid "Only %(available)s %(uom)s of %(product)s available in %(location)s"
+msgstr ""
+
+#. module: stock_capture
+#. odoo-python
+#: code:addons/stock_capture/models/stock_picking_type.py:0
+msgid "Open a transfer of %(type)s to capture quantities"
 msgstr ""
 
 #. module: stock_capture
@@ -1260,13 +1307,6 @@ msgid "Product information"
 msgstr ""
 
 #. module: stock_capture
-#. odoo-python
-#: code:addons/stock_capture/models/stock_capture_document.py:0
-#: code:addons/stock_capture/wizards/stock_capture_session.py:0
-msgid "Product not demanded"
-msgstr ""
-
-#. module: stock_capture
 #: model:ir.model.fields,field_description:stock_capture.field_stock_capture_profile_field__profile_id
 #: model:ir.model.fields,field_description:stock_capture.field_stock_capture_session__profile_id
 msgid "Profile"
@@ -1276,7 +1316,7 @@ msgstr ""
 #: model:ir.model.fields,help:stock_capture.field_stock_picking_type__capture_new_picking_profile_id
 msgid ""
 "Profile of the capture screen opened on a new unplanned transfer of this "
-"operation type."
+"operation type. When empty, the capture profile is used."
 msgstr ""
 
 #. module: stock_capture
@@ -1314,18 +1354,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/stock_capture/models/stock_picking.py:0
 msgid "Quantities can only be captured on transfers to do."
-msgstr ""
-
-#. module: stock_capture
-#. odoo-python
-#: code:addons/stock_capture/models/stock_capture_document.py:0
-msgid "Quantities not available in location"
-msgstr ""
-
-#. module: stock_capture
-#. odoo-python
-#: code:addons/stock_capture/models/stock_capture_document.py:0
-msgid "Quantities scanned are higher than necessary."
 msgstr ""
 
 #. module: stock_capture
@@ -1440,9 +1468,8 @@ msgid "Review and confirm"
 msgstr ""
 
 #. module: stock_capture
-#. odoo-python
-#: code:addons/stock_capture/models/stock_capture_document.py:0
-msgid "S/N Already in picking"
+#: model_terms:ir.ui.view,arch_db:stock_capture.view_picking_type_form
+msgid "Same as the capture profile"
 msgstr ""
 
 #. module: stock_capture
@@ -1475,6 +1502,18 @@ msgid "Sequence"
 msgstr ""
 
 #. module: stock_capture
+#. odoo-python
+#: code:addons/stock_capture/models/stock_capture_document.py:0
+msgid "Serial number %(serial)s is already captured in %(document)s"
+msgstr ""
+
+#. module: stock_capture
+#. odoo-python
+#: code:addons/stock_capture/models/stock_location.py:0
+msgid "Serial number %(serial)s of %(product)s is already counted"
+msgstr ""
+
+#. module: stock_capture
 #: model:ir.model.fields,field_description:stock_capture.field_stock_capture_new_packaging__session_id
 #: model:ir.model.fields,field_description:stock_capture.field_stock_capture_product_info__session_id
 msgid "Session"
@@ -1484,6 +1523,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/stock_capture/wizards/stock_capture_new_packaging.py:0
 msgid "Set the unit and the barcode of the packaging"
+msgstr ""
+
+#. module: stock_capture
+#. odoo-python
+#: code:addons/stock_capture/wizards/stock_capture_session.py:0
+msgid "Several products have this lot: read the product first"
 msgstr ""
 
 #. module: stock_capture
@@ -1559,7 +1604,6 @@ msgstr ""
 #: model:ir.model.fields.selection,name:stock_capture.selection__stock_capture_product_info__location_field__location_id
 #: model:stock.capture.profile.field,name:stock_capture.stock_capture_profile_delivery_location_id
 #: model:stock.capture.profile.field,name:stock_capture.stock_capture_profile_internal_location_id
-#: model:stock.capture.profile.field,name:stock_capture.stock_capture_profile_inventory_location_id
 #: model:stock.capture.profile.field,name:stock_capture.stock_capture_profile_operation_location_id
 #: model:stock.capture.profile.field,name:stock_capture.stock_capture_profile_relocation_location_id
 msgid "Source"
@@ -1584,6 +1628,7 @@ msgstr ""
 
 #. module: stock_capture
 #: model:ir.model.fields,field_description:stock_capture.field_stock_capture_profile__field_ids
+#: model_terms:ir.ui.view,arch_db:stock_capture.stock_capture_profile_view_form
 msgid "Steps to capture"
 msgstr ""
 
@@ -1669,19 +1714,15 @@ msgstr ""
 #. module: stock_capture
 #. odoo-python
 #: code:addons/stock_capture/wizards/stock_capture_session.py:0
-msgid "The product type is not allowed"
+msgid ""
+"The quantity %(quantity)s is over the limit of %(limit)s: check that no "
+"barcode was read into the quantity"
 msgstr ""
 
 #. module: stock_capture
 #: model:ir.model.fields,help:stock_capture.field_stock_capture_profile__manual_quantity
 #: model:ir.model.fields,help:stock_capture.field_stock_capture_session__manual_quantity
 msgid "The quantity is always typed by the operator: readings do not set it."
-msgstr ""
-
-#. module: stock_capture
-#. odoo-python
-#: code:addons/stock_capture/wizards/stock_capture_session.py:0
-msgid "The quantity is huge"
 msgstr ""
 
 #. module: stock_capture
@@ -1696,12 +1737,6 @@ msgstr ""
 #. module: stock_capture
 #: model:ir.model.fields,help:stock_capture.field_stock_capture_session__location_from_user
 msgid "The source was read or chosen by the user, not proposed by the screen"
-msgstr ""
-
-#. module: stock_capture
-#. odoo-python
-#: code:addons/stock_capture/models/stock_move.py:0
-msgid "The user %(user)s is already capturing this operation"
 msgstr ""
 
 #. module: stock_capture
@@ -1850,35 +1885,35 @@ msgstr ""
 #. module: stock_capture
 #. odoo-python
 #: code:addons/stock_capture/wizards/stock_capture_session.py:0
-msgid "Wrong location"
+msgid "Wrong destination: read %(expected)s"
 msgstr ""
 
 #. module: stock_capture
 #. odoo-python
 #: code:addons/stock_capture/wizards/stock_capture_session.py:0
-msgid "Wrong location dest"
+msgid "Wrong location: read %(expected)s"
 msgstr ""
 
 #. module: stock_capture
 #. odoo-python
 #: code:addons/stock_capture/wizards/stock_capture_session.py:0
-msgid "Wrong lot"
+msgid "Wrong lot: read %(expected)s"
 msgstr ""
 
 #. module: stock_capture
 #. odoo-python
 #: code:addons/stock_capture/wizards/stock_capture_session.py:0
-msgid "Wrong product"
+msgid "Wrong product: read %(expected)s"
 msgstr ""
 
 #. module: stock_capture
 #. odoo-python
 #: code:addons/stock_capture/wizards/stock_capture_session.py:0
-msgid "location_dest_id"
+msgid "lot %(lot)s"
 msgstr ""
 
 #. module: stock_capture
 #. odoo-python
 #: code:addons/stock_capture/wizards/stock_capture_session.py:0
-msgid "location_id"
+msgid "package %(package)s"
 msgstr ""
