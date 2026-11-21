@@ -114,6 +114,43 @@ class TestStockBarcodes(HttpCase):
         session = self.env[action["res_model"]].browse(action["res_id"])
         self.assertEqual(len(session.card_line_ids), 2)
 
+    def test_cards_grouped_on_first_load(self):
+        """The web client reads the screen without the context of its cards:
+        the card of a group still shows the quantity of the whole group"""
+        self.picking._capture_profile().card_group = "location_product"
+        lot_2 = self.env["stock.lot"].create(
+            {"name": "TOUR-LOT-2", "product_id": self.product_lot.id}
+        )
+        self.env["stock.quant"]._update_available_quantity(
+            self.product_lot, self.stock, 5, lot_id=lot_2
+        )
+        picking = self.env["stock.picking"].create(
+            {
+                "picking_type_id": self.picking.picking_type_id.id,
+                "location_id": self.stock.id,
+                "location_dest_id": self.picking.location_dest_id.id,
+                "move_ids": [
+                    Command.create(
+                        {
+                            "product_id": self.product_lot.id,
+                            "product_uom_qty": 11,
+                            "location_id": self.stock.id,
+                            "location_dest_id": self.picking.location_dest_id.id,
+                        }
+                    )
+                ],
+            }
+        )
+        picking.action_confirm()
+        picking.action_assign()
+        self.assertEqual(len(picking.move_line_ids), 2)
+        session = self.env["stock.capture.session"].browse(
+            picking.action_barcode_scan()["res_id"]
+        )
+        spec = {"card_line_ids": {"fields": {"capture_card_quantity": {}}}}
+        cards = session.web_read(spec)[0]["card_line_ids"]
+        self.assertEqual([card["capture_card_quantity"] for card in cards], [11])
+
     def test_main_menu(self):
         # A warehouse user, who cannot read window actions
         user = new_test_user(

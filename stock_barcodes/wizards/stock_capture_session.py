@@ -6,6 +6,20 @@ from odoo import models
 class StockCaptureSession(models.TransientModel):
     _inherit = "stock.capture.session"
 
+    def _barcode_screen(self):
+        """The session in the context of its cards, which find their screen
+        there (``capture_session_id``): the web client evaluates the context of
+        the cards without the values of the screen, so it never reaches them
+        when the screen is read, at its first load or after an action"""
+        if len(self) != 1:
+            return self
+        return self.with_context(capture_session_id=self.id)
+
+    def web_read(self, specification):
+        return super(StockCaptureSession, self._barcode_screen()).web_read(
+            specification
+        )
+
     def _compute_cards(self):
         """In guided mode the current card comes first, highlighted"""
         res = super()._compute_cards()
