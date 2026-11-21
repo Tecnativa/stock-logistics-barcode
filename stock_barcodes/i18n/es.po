@@ -734,7 +734,7 @@ msgstr "Nuevo paquete"
 #. module: stock_barcodes
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
 msgid "New packaging barcode"
-msgstr "Nuevo código de barras de envase"
+msgstr "Nuevo código de barras de embalaje"
 
 #. module: stock_barcodes
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_picking_type_kanban
