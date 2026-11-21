@@ -10,8 +10,8 @@ import {
 } from "@odoo/owl";
 import {useBus, useService} from "@web/core/utils/hooks";
 import {BarcodePlugin} from "@barcodes/barcode_plugin";
-import {registry} from "@web/core/registry";
 import {isBarcodeScannerSupported} from "@web/core/barcode/barcode_video_scanner";
+import {registry} from "@web/core/registry";
 import {scanBarcode} from "@web/core/barcode/barcode_dialog";
 import {standardWidgetProps} from "@web/views/widgets/standard_widget_props";
 
