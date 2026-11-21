@@ -31,8 +31,13 @@ class StockCaptureSession(models.TransientModel):
         return action
 
     def _capture_after_validate(self):
-        """Back to the transfers of the operation type ready to read"""
+        """Back to the transfers of the operation type ready to read, unless the
+        document has an action of its own once done (e.g. a manufacturing
+        order shows itself)"""
         document = self._capture_document()
+        action = document._capture_done_action(self)
+        if action:
+            return action
         if "picking_type_id" in document._fields and document.picking_type_id:
             action = document.picking_type_id.action_barcode_ready_pickings()
             # A new breadcrumb: the validated document is left behind
