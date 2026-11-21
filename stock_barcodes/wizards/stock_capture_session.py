@@ -45,19 +45,24 @@ class StockCaptureSession(models.TransientModel):
         return action
 
     def _capture_after_validate(self):
-        """Back to the transfers of the operation type ready to read, unless the
-        document has an action of its own once done (e.g. a manufacturing
-        order shows itself)"""
+        """Back to the transfers of the operation type ready to read, or the
+        batches in progress for a batch, unless the document has an action of
+        its own once done (e.g. a manufacturing order shows itself). The action
+        opens on a new breadcrumb, leaving the validated screen behind"""
         document = self._capture_document()
         action = document._capture_done_action(self)
         if action:
-            return action
-        if "picking_type_id" in document._fields and document.picking_type_id:
+            # Without the context of the screen, e.g. the default record
+            # action of the document carries it
+            action.pop("context", None)
+        elif document._name == "stock.picking.batch":
+            action = document.picking_type_id.action_barcode_ready_batches()
+        elif "picking_type_id" in document._fields and document.picking_type_id:
             action = document.picking_type_id.action_barcode_ready_pickings()
-            # A new breadcrumb: the validated document is left behind
-            action["target"] = "main"
-            return action
-        return super()._capture_after_validate()
+        else:
+            return super()._capture_after_validate()
+        action["target"] = "main"
+        return action
 
     def action_open_menu(self):
         return self.env["ir.actions.actions"]._for_xml_id(

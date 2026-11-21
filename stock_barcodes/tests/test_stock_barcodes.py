@@ -151,6 +151,30 @@ class TestStockBarcodes(HttpCase):
         cards = session.web_read(spec)[0]["card_line_ids"]
         self.assertEqual([card["capture_card_quantity"] for card in cards], [11])
 
+    def test_validate_batch(self):
+        """A validated batch goes back to the batches in progress of its
+        operation type, to read the next one"""
+        batch = self.env["stock.picking.batch"].create(
+            {"picking_ids": [Command.set(self.picking.ids)]}
+        )
+        batch.action_confirm()
+        session = self.env["stock.capture.session"].browse(
+            batch.action_capture_open()["res_id"]
+        )
+        for card in session.card_line_ids:
+            card.with_context(
+                capture_session_id=session.id
+            ).action_capture_card_remaining()
+        action = session.action_validate()
+        self.assertEqual(batch.state, "done")
+        self.assertEqual(action["res_model"], "stock.picking.batch")
+        self.assertEqual(action["target"], "main")
+        self.assertEqual(
+            action["context"]["search_default_picking_type_id"],
+            [self.picking.picking_type_id.id],
+        )
+        self.assertTrue(action["context"]["search_default_in_progress"])
+
     def test_main_menu(self):
         # A warehouse user, who cannot read window actions
         user = new_test_user(

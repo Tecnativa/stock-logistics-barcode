@@ -29,3 +29,19 @@ class StockPickingType(models.Model):
             "default_picking_type_id": self.id,
         }
         return action
+
+    def action_barcode_ready_batches(self):
+        """Batch transfers in progress, of the operation type if any, to read
+        the next one"""
+        action = self.env["ir.actions.actions"]._for_xml_id(
+            "stock.stock_picking_batch_action"
+        )
+        action["context"] = {"search_default_in_progress": 1}
+        if self:
+            self.ensure_one()
+            action["display_name"] = self.display_name
+            action["context"].update(
+                search_default_picking_type_id=[self.id],
+                default_picking_type_id=self.id,
+            )
+        return action
