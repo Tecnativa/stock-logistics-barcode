@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-21 17:34+0000\n"
+"POT-Creation-Date: 2026-11-21 10:43+0000\n"
 "PO-Revision-Date: 2026-10-17 16:06+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -408,16 +408,15 @@ msgid "Archived"
 msgstr "Archivado"
 
 #. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "Back to reading barcodes"
+msgstr "Volver a leer códigos de barras"
+
+#. module: stock_barcodes
 #: model:ir.model.fields,field_description:stock_barcodes.field_stock_barcodes_action__barcode
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.report_barcode_actions
 msgid "Barcode"
 msgstr "Código de barras"
-
-#. module: stock_barcodes
-#. odoo-javascript
-#: code:addons/stock_barcodes/static/src/main_menu/main_menu.esm.js:0
-msgid "Barcode %s not found"
-msgstr "Código de barras %s no encontrado"
 
 #. module: stock_barcodes
 #: model:ir.actions.act_window,name:stock_barcodes.action_stock_barcodes_action
@@ -483,19 +482,24 @@ msgid "Captured detailed operations"
 msgstr "Operaciones detalladas capturadas"
 
 #. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "Captured operations"
+msgstr "Operaciones capturadas"
+
+#. module: stock_barcodes
 #: model:ir.model.fields,field_description:stock_barcodes.field_stock_capture_profile__cards_on_wide_screens
 msgid "Cards On Wide Screens"
 msgstr "Tarjetas en pantallas anchas"
 
 #. module: stock_barcodes
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
-msgid "Clean"
-msgstr "Limpiar"
+msgid "Clear"
+msgstr "Borrar"
 
 #. module: stock_barcodes
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
-msgid "Clear"
-msgstr "Borrar"
+msgid "Clear the values read"
+msgstr "Borrar los valores leídos"
 
 #. module: stock_barcodes
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_product_info_view_form
@@ -537,6 +541,16 @@ msgstr "Elementos contados"
 #: model:ir.model.fields,field_description:stock_barcodes.field_stock_barcodes_action__count_model
 msgid "Count Model"
 msgstr "Modelo contado"
+
+#. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "Counted"
+msgstr "Contado"
+
+#. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "Counted / On hand"
+msgstr "Contado / Stock real"
 
 #. module: stock_barcodes
 #: model:ir.model.fields,field_description:stock_barcodes.field_stock_barcodes_action__create_uid
@@ -585,6 +599,11 @@ msgstr "Hecho"
 
 #. module: stock_barcodes
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "Done / Demand"
+msgstr "Hecho / Demanda"
+
+#. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
 msgid "Fill the screen with this card"
 msgstr "Rellenar la pantalla con esta tarjeta"
 
@@ -592,6 +611,11 @@ msgstr "Rellenar la pantalla con esta tarjeta"
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
 msgid "From"
 msgstr "Desde"
+
+#. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "Hide the captured detailed operations"
+msgstr "Ocultar las operaciones detalladas capturadas"
 
 #. module: stock_barcodes
 #: model:ir.model.fields,field_description:stock_barcodes.field_stock_barcodes_action__id
@@ -647,6 +671,11 @@ msgstr "Dejar sin capturar"
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
 msgid "Location"
 msgstr "Ubicación"
+
+#. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "Lot/Serial"
+msgstr "Lote/serie"
 
 #. module: stock_barcodes
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
@@ -718,6 +747,50 @@ msgid "Next"
 msgstr "Siguiente"
 
 #. module: stock_barcodes
+#. odoo-javascript
+#: code:addons/stock_barcodes/static/src/main_menu/main_menu.esm.js:0
+msgid "No action has the barcode %s: read the barcode of a tile."
+msgstr ""
+"Ninguna acción tiene el código de barras %s: lea el código de barras de un "
+"mosaico."
+
+#. module: stock_barcodes
+#. odoo-javascript
+#: code:addons/stock_barcodes/static/src/main_menu/main_menu.xml:0
+msgid ""
+"No barcode actions to show: a manager creates them in Inventory > "
+"Configuration > Barcode Actions."
+msgstr ""
+"No hay acciones de códigos de barras que mostrar: un responsable las crea en "
+"Inventario > Configuración > Acciones de códigos de barras."
+
+#. module: stock_barcodes
+#. odoo-python
+#: code:addons/stock_barcodes/models/stock_picking.py:0
+msgid "No transfers ready to read"
+msgstr "No hay traslados listos para leer"
+
+#. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "Nothing captured yet."
+msgstr "Todavía no se ha capturado nada."
+
+#. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "Nothing counted yet: read the products of the location."
+msgstr "Todavía no se ha contado nada: lea los productos de la ubicación."
+
+#. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "Nothing left to count."
+msgstr "No queda nada por contar."
+
+#. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "Nothing left to read: validate to finish."
+msgstr "No queda nada por leer: valide para terminar."
+
+#. module: stock_barcodes
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
 msgid "One less"
 msgstr "Uno menos"
@@ -733,9 +806,20 @@ msgid "Open"
 msgstr "Abrir"
 
 #. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "Open the document in its own form"
+msgstr "Abrir el documento en su propio formulario"
+
+#. module: stock_barcodes
 #: model:stock.barcodes.action,name:stock_barcodes.stock_barcodes_action_operations
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
 msgid "Operations"
 msgstr "Operaciones"
+
+#. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "Operations in the list"
+msgstr "Operaciones de la lista"
 
 #. module: stock_barcodes
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
@@ -761,6 +845,11 @@ msgstr "Imprimir códigos de barras"
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
 msgid "Product information"
 msgstr "Información del producto"
+
+#. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "Products counted"
+msgstr "Productos contados"
 
 #. module: stock_barcodes
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
@@ -841,8 +930,18 @@ msgstr "Números de serie"
 
 #. module: stock_barcodes
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
-msgid "Show captured or pending"
-msgstr "Mostrar capturadas o pendientes"
+msgid "Show the captured detailed operations"
+msgstr "Mostrar las operaciones detalladas capturadas"
+
+#. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "Show the captured ones"
+msgstr "Mostrar las capturadas"
+
+#. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "Show the pending ones"
+msgstr "Mostrar las pendientes"
 
 #. module: stock_barcodes
 #: model:ir.model.fields,help:stock_barcodes.field_stock_capture_profile__cards_on_wide_screens
@@ -891,9 +990,29 @@ msgid "To Deliver"
 msgstr "Por entregar"
 
 #. module: stock_barcodes
+#: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_capture_session_view_form
+msgid "To count"
+msgstr "Por contar"
+
+#. module: stock_barcodes
+#. odoo-javascript
+#: code:addons/stock_barcodes/static/src/main_menu/main_menu.xml:0
+msgid "To process"
+msgstr "Por procesar"
+
+#. module: stock_barcodes
 #: model:ir.model,name:stock_barcodes.model_stock_picking
 msgid "Transfer"
 msgstr "Transferir"
+
+#. module: stock_barcodes
+#. odoo-python
+#: code:addons/stock_barcodes/models/stock_picking.py:0
+msgid ""
+"Transfers of this operation type show here when their products are reserved."
+msgstr ""
+"Los traslados de este tipo de operación aparecen aquí cuando sus productos "
+"están reservados."
 
 #. module: stock_barcodes
 #: model_terms:ir.ui.view,arch_db:stock_barcodes.stock_picking_type_kanban
