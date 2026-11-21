@@ -32,10 +32,10 @@ class StockCaptureProfile(models.Model):
         help="Switch to manual entry when a pending operation is edited, so "
         "its values can be changed before confirming.",
     )
-    manual_entry_focus_field = fields.Char(
+    manual_entry_focus_field = fields.Selection(
+        selection="_selection_manual_entry_focus_field",
         default="location_id",
-        help="Technical name of the field that gets the focus when switching "
-        "to manual entry (e.g. location_id or quantity).",
+        help="Field that gets the focus when switching to manual entry.",
     )
     capture_unreserved = fields.Boolean(
         string="Capture unreserved operations",
@@ -193,6 +193,14 @@ class StockCaptureProfile(models.Model):
         help="Show a notification when a reading cannot be captured because a "
         "required field is empty.",
     )
+
+    def _selection_manual_entry_focus_field(self):
+        """The fields a step can read, with those added by other modules"""
+        return (
+            self.env["stock.capture.profile.field"]
+            ._fields["field_name"]
+            ._description_selection(self.env)
+        )
 
     def _get_field(self, field_name):
         return self.field_ids.filtered(lambda f: f.field_name == field_name)[:1]
