@@ -45,6 +45,41 @@ export class StockBarcodesReader extends Component {
         useListener(document, "keydown", (ev) => this.onDocumentKeydown(ev), {
             capture: true,
         });
+        // Captured: the buttons of the view stop the propagation of the click
+        useListener(document, "click", (ev) => this.onDocumentClick(ev), {
+            capture: true,
+        });
+    }
+
+    /** Back to the barcode input once a button of the screen has done its
+     * action, so that the operator keeps reading: the web client disables
+     * the buttons while the action runs, which takes the focus away */
+    onDocumentClick(ev) {
+        const button = ev.target.closest?.("button");
+        if (!button || !button.closest(".o_stock_barcodes_form")) {
+            return;
+        }
+        // Disabled by the click once dispatched, for the buttons running an
+        // action: the others keep the focus
+        setTimeout(() => this.refocusAfterAction(button));
+    }
+
+    refocusAfterAction(button) {
+        if (!button.disabled) {
+            return;
+        }
+        const observer = new MutationObserver(() => {
+            if (button.disabled) {
+                return;
+            }
+            observer.disconnect();
+            // Unless the action focused a field or opened a dialog
+            const active = document.activeElement;
+            if (!active || active === document.body || active === button) {
+                this.focusInput();
+            }
+        });
+        observer.observe(button, {attributes: true, attributeFilter: ["disabled"]});
     }
 
     /** Enter on the screen confirms the values on it, as the Confirm button

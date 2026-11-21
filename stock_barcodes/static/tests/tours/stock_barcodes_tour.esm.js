@@ -22,6 +22,33 @@ registry.category("web_tour.tours").add("stock_barcodes_scan", {
             trigger: ".o_stock_barcodes_message.alert-success:contains('Tour product')",
         },
         {
+            content: "Show the captured detailed operations",
+            trigger:
+                ".o_stock_barcodes_form button[name='action_toggle_detailed_operations']:not(.btn-primary)",
+            run: "click",
+        },
+        {
+            content: "The barcode input keeps the focus after the button",
+            trigger:
+                ".o_stock_barcodes_form button[name='action_toggle_detailed_operations'].btn-primary:enabled",
+        },
+        {
+            trigger: ".o_stock_barcodes_input:focus",
+        },
+        {
+            content: "Hide them again",
+            trigger:
+                ".o_stock_barcodes_form button[name='action_toggle_detailed_operations'].btn-primary",
+            run: "click",
+        },
+        {
+            trigger:
+                ".o_stock_barcodes_form button[name='action_toggle_detailed_operations']:not(.btn-primary):enabled",
+        },
+        {
+            trigger: ".o_stock_barcodes_input:focus",
+        },
+        {
             content: "Read the lot product: its only lot in stock is proposed",
             trigger: ".o_stock_barcodes_input",
             run: "edit 2345678901234 && press Enter",
