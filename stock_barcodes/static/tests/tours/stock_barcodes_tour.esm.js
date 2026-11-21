@@ -2,7 +2,9 @@
  * License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). */
 import {registry} from "@web/core/registry";
 
-const PRODUCT_CARD = ".o_stock_barcodes_card:has(a:contains('Tour product'))";
+// Wide screens show the pending operations as a table
+const TABLE = ".o_stock_barcodes_card_list";
+const PRODUCT_ROW = `${TABLE} .o_data_row:has(td[name='product_id']:contains('Tour product'))`;
 
 registry.category("web_tour.tours").add("stock_barcodes_scan", {
     steps: () => [
@@ -25,12 +27,12 @@ registry.category("web_tour.tours").add("stock_barcodes_scan", {
                 ".o_stock_barcodes_message.alert-success:contains('Tour lot product')",
         },
         {
-            content: "Capture what is left of the first product, shown on the button",
-            trigger: `${PRODUCT_CARD} button[name='action_capture_card_remaining']:contains('2')`,
+            content: "Capture what is left of the first product: 2 units",
+            trigger: `${PRODUCT_ROW}:has(td[name='capture_card_quantity']:contains('2.00')) button[name='action_capture_card_remaining']`,
             run: "click",
         },
         {
-            trigger: `.o_stock_barcodes_cards:not(:has(${PRODUCT_CARD} button[name='action_capture_card_remaining']))`,
+            trigger: `.o_stock_barcodes_cards:not(:has(${PRODUCT_ROW}))`,
         },
         {
             content: "Validate the transfer",
