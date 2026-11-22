@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 18:22+0000\n"
+"POT-Creation-Date: 2026-11-22 23:39+0000\n"
 "PO-Revision-Date: 2026-10-17 16:05+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -254,10 +254,28 @@ msgid ""
 "line of the same goods unless ``merge=False`` is given, which gives each\n"
 "capture lines of its own, e.g. one per weighing to label it.\n"
 "\n"
+"A tracked product captured without a lot waits for it on the capture\n"
+"screens unless the document says it gets one automatically, extending\n"
+"``stock.capture.document._capture_lot_automatic(product)``, e.g.\n"
+"``stock_capture_auto_create_lot`` gives it a lot from the lot sequence\n"
+"when the operation type and the product create lots automatically.\n"
+"\n"
 "The destination package of a capture can be decided by other modules\n"
 "extending\n"
 "``stock.picking.type._capture_result_package(result_package, location_dest)``,\n"
 "e.g. ``stock_capture_package`` creates a new package for each capture.\n"
+"\n"
+"Screens that capture on the operations themselves, as the weighing\n"
+"screen does, use these hooks, which do nothing until a module such as\n"
+"``stock_capture_package`` extends them:\n"
+"\n"
+"- ``stock.move._capture_new_package_choice()``, the choice to offer the\n"
+"  user to put the next capture on the move in a new package (``None``\n"
+"  when there is none), and\n"
+"  ``stock.move._capture_choose_new_package(new_package)``, which applies\n"
+"  and remembers it and returns the package to capture into.\n"
+"- ``stock.move.line._capture_package_label_action()``, the action\n"
+"  printing the labels of the destination packages of the captured lines.\n"
 "\n"
 "Installed on a database migrated from 18.0, the quantities read on\n"
 "pending detailed operations (``qty_picked`` of\n"
@@ -797,7 +815,7 @@ msgstr "Introducir los valores a mano"
 #. module: stock_capture
 #: model:ir.model.fields.selection,name:stock_capture.selection__stock_capture_session__message_type__danger
 msgid "Error"
-msgstr "Error"
+msgstr ""
 
 #. module: stock_capture
 #: model:ir.model.fields.selection,name:stock_capture.selection__stock_capture_profile__card_group__expression
@@ -973,7 +991,7 @@ msgstr "Captura bloqueada"
 #. module: stock_capture
 #: model:ir.model.fields.selection,name:stock_capture.selection__stock_capture_session__feedback_sound__ko
 msgid "KO"
-msgstr "KO"
+msgstr ""
 
 #. module: stock_capture
 #: model:ir.model.fields,field_description:stock_capture.field_stock_capture_session__keep_result_package
@@ -1228,7 +1246,7 @@ msgstr "No hay nada contado para aplicar"
 #: code:addons/stock_capture/wizards/stock_capture_session.py:0
 #: model:ir.model.fields.selection,name:stock_capture.selection__stock_capture_session__feedback_sound__ok
 msgid "OK"
-msgstr "OK"
+msgstr ""
 
 #. module: stock_capture
 #: model:ir.model.fields,field_description:stock_capture.field_stock_capture_product_info__qty_available
@@ -1341,7 +1359,7 @@ msgstr "Tarjetas pendientes"
 #. module: stock_capture
 #: model:ir.model,name:stock_capture.model_stock_picking_type
 msgid "Picking Type"
-msgstr "Tipo de albarán"
+msgstr "Tipo de operación"
 
 #. module: stock_capture
 #: model:ir.model.fields,field_description:stock_capture.field_stock_capture_new_packaging__product_id
@@ -1375,7 +1393,7 @@ msgstr "Demanda del producto"
 #. module: stock_capture
 #: model:ir.model,name:stock_capture.model_stock_move_line
 msgid "Product Moves (Stock Move Line)"
-msgstr "Movimientos de Producto (Stock Move Line)"
+msgstr "Movimientos de producto (línea de movimiento de stock)"
 
 #. module: stock_capture
 #: model:ir.model.fields,field_description:stock_capture.field_stock_capture_session__product_outgoing_qty
@@ -1431,7 +1449,7 @@ msgstr ""
 #. module: stock_capture
 #: model:ir.model,name:stock_capture.model_stock_quant
 msgid "Quant"
-msgstr "Quant"
+msgstr ""
 
 #. module: stock_capture
 #. odoo-python
@@ -1750,7 +1768,7 @@ msgstr "Pasos de captura"
 #: model:ir.model.fields,field_description:stock_capture.field_stock_capture_session__card_quant_ids
 #: model_terms:ir.ui.view,arch_db:stock_capture.stock_capture_profile_view_form
 msgid "Stock"
-msgstr "Stock"
+msgstr ""
 
 #. module: stock_capture
 #: model:ir.module.module,shortdesc:base.module_stock_capture
