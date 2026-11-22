@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 12:47+0000\n"
+"POT-Creation-Date: 2026-11-22 18:22+0000\n"
 "PO-Revision-Date: 2026-10-17 16:05+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -15,6 +15,12 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: stock_capture
+#. odoo-python
+#: code:addons/stock_capture/models/stock_capture_document.py:0
+msgid "%(document)s has nothing to put in pack"
+msgstr "%(document)s no tiene nada que empaquetar"
 
 #. module: stock_capture
 #. odoo-python
@@ -193,6 +199,19 @@ msgid ""
 "Barcodes are read on products, product packagings (product units with a\n"
 "barcode), locations, lots and packages (their name). The GS1\n"
 "nomenclature of the company reads GS1-128 barcodes with several values.\n"
+"\n"
+"GS1-128 barcodes read the GTIN of a product or of a packaging and the\n"
+"lot of the label, which replaces the lot proposed by the screen; a lot\n"
+"that does not exist is refused unless it can be created. A count of\n"
+"items (AI 30, 37) or a measure (e.g. a weight) is the quantity only when\n"
+"its unit has the same reference as the unit of the product, and a count\n"
+"read with a packaging counts packagings.\n"
+"\n"
+"Packaging barcodes are registered from the screens by inventory\n"
+"administrators.\n"
+"\n"
+"A package containing packages (e.g. a pallet) read in the source\n"
+"location is read with its content.\n"
 "\n"
 "The system parameter ``stock_capture.limit_product_qty`` (999999 by\n"
 "default) rejects absurd quantities, e.g. a barcode read into the\n"
@@ -1095,6 +1114,12 @@ msgid "Lot %(lot)s has no stock with the values on the screen"
 msgstr "El lote %(lot)s no tiene stock con los valores de la pantalla"
 
 #. module: stock_capture
+#. odoo-python
+#: code:addons/stock_capture/wizards/stock_capture_session.py:0
+msgid "Lot %(lot)s of %(product)s not found"
+msgstr "No se ha encontrado el lote %(lot)s de %(product)s"
+
+#. module: stock_capture
 #: model:ir.model.fields,field_description:stock_capture.field_stock_capture_session__lot_id
 #: model:ir.model.fields.selection,name:stock_capture.selection__stock_capture_profile_field__field_name__lot_id
 msgid "Lot/Serial Number"
@@ -1216,6 +1241,14 @@ msgstr "Stock real"
 msgid "Only %(available)s %(uom)s of %(product)s available in %(location)s"
 msgstr ""
 "Solo hay %(available)s %(uom)s de %(product)s disponibles en %(location)s"
+
+#. module: stock_capture
+#. odoo-python
+#: code:addons/stock_capture/wizards/stock_capture_new_packaging.py:0
+msgid "Only inventory administrators can register the barcode of a packaging"
+msgstr ""
+"Solo los administradores de inventario pueden registrar el código de barras "
+"de un embalaje"
 
 #. module: stock_capture
 #. odoo-python
