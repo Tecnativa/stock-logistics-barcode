@@ -889,3 +889,86 @@ class TestStockCaptureSession(TransactionCase):
         picking.move_ids.action_capture_undo()
         self.assertEqual(set(picking.move_ids.mapped("captured_quantity")), {0})
         self.assertEqual(sum(move.move_line_ids.mapped("quantity")), 10)
+
+    def _gs1(self):
+        self.env.company.nomenclature_id = self.env.ref(
+            "barcodes_gs1_nomenclature.default_gs1_nomenclature"
+        )
+
+    def _new_lot_in_stock(self, name, quantity=10):
+        lot = self.env["stock.lot"].create(
+            {"name": name, "product_id": self.product_lot.id}
+        )
+        self.env["stock.quant"]._update_available_quantity(
+            self.product_lot, self.stock_location, quantity, lot_id=lot
+        )
+        return lot
+
+    def test_scan_gs1_lot_replaces_removal_lot(self):
+        """The lot of a GS1 label is captured, not the one the screen proposed
+        by removal strategy"""
+        self._gs1()
+        self.product_lot.barcode = "08412345678912"
+        lot_b = self._new_lot_in_stock("SCAN-LOT-B")
+        profile = self.delivery_profile.copy({"auto_lot": True})
+        picking = self._create_delivery(self.product_lot, quantity=5)
+        self.assertEqual(picking.move_line_ids.lot_id, self.lot)
+        session = self._open(picking, profile)
+        # GTIN, lot SCAN-LOT-B (10), 2 units (37)
+        self._scan(session, "010841234567891210SCAN-LOT-B\x1d372")
+        line = picking.move_line_ids.filtered("picked")
+        self.assertEqual(line.lot_id, lot_b)
+        self.assertEqual(line.quantity, 2)
+
+    def test_scan_gs1_second_lot_before_confirming(self):
+        """A second GS1 label of the product read before confirming the first
+        one replaces its lot"""
+        self._gs1()
+        self.product_lot.barcode = "08412345678912"
+        lot_b = self._new_lot_in_stock("SCAN-LOT-B")
+        profile = self.delivery_profile.copy({"manual_confirm": True})
+        picking = self._create_delivery(self.product_lot, quantity=5)
+        session = self._open(picking, profile)
+        self._scan(session, "010841234567891210SCAN-LOT")
+        self.assertEqual(session.lot_id, self.lot)
+        self._scan(session, "010841234567891210SCAN-LOT-B")
+        self.assertEqual(session.lot_id, lot_b)
+        session.action_confirm()
+        self.assertEqual(picking.move_line_ids.filtered("picked").lot_id, lot_b)
+
+    def test_scan_gs1_lot_not_found(self):
+        self._gs1()
+        self.product_lot.barcode = "08412345678912"
+        picking = self._create_delivery(self.product_lot, quantity=5)
+        result = self._scan(self._open(picking), "010841234567891210NO-SUCH-LOT")
+        self.assertEqual(result["message_type"], "danger")
+        self.assertIn("NO-SUCH-LOT", result["message"])
+        self.assertFalse(picking.move_line_ids.filtered("picked"))
+
+    def test_scan_gs1_packaging_count(self):
+        """The GTIN of a packaging reads it, and a count of items (AI 37)
+        counts packagings"""
+        self._gs1()
+        pack = self.env["uom.uom"].create(
+            {"name": "Pack of 6", "relative_factor": 6, "relative_uom_id": self.unit.id}
+        )
+        self.env["product.uom"].create(
+            {
+                "product_id": self.product.id,
+                "uom_id": pack.id,
+                "barcode": "18412345678902",
+            }
+        )
+        picking = self._create_delivery(self.product, quantity=20)
+        # GTIN of the packaging, 3 packagings
+        self._scan(self._open(picking), "0118412345678902373")
+        self.assertEqual(self._move(picking, self.product).captured_quantity, 18)
+
+    def test_scan_gs1_weight_of_product_by_units(self):
+        """A weight is not a quantity of a product sold by units"""
+        self._gs1()
+        picking = self._create_delivery(self.product)
+        # GTIN-14 of its EAN-13, net weight of 12.5 kg
+        result = self._scan(self._open(picking), "01012345678901283102001250")
+        self.assertEqual(result["message_type"], "success")
+        self.assertEqual(self._move(picking, self.product).captured_quantity, 1)

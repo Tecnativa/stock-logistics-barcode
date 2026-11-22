@@ -113,19 +113,28 @@ class StockCaptureDocument(models.AbstractModel):
         parsed = nomenclature.parse_barcode(barcode) if nomenclature else False
         if isinstance(parsed, list):
             values = {}
-            # The batch or lot number (AI 10) wins over the serial number (21)
-            for item in sorted(parsed, key=lambda item: item.get("ai") == "10"):
-                values.update(self._capture_gs1_values(item))
+            # The batch or lot number (AI 10) wins over the serial number (21),
+            # and quantities are read once the product is known
+            for item in sorted(
+                parsed,
+                key=lambda item: (item["type"] == "quantity", item.get("ai") == "10"),
+            ):
+                values.update(self._capture_gs1_values(item, values))
+            if values.get("lot_name") and values.get("product_id"):
+                lot = self._capture_search_lot(values["lot_name"], values["product_id"])
+                if lot:
+                    values["lot_id"] = lot
             if values:
                 return values
         elif parsed and parsed.get("type") == "weight":
             product = self._capture_search_product(parsed["base_code"])
             if product:
-                return {
-                    "product_id": product,
-                    "quantity": parsed["value"],
-                    "uom_id": self.env.ref("uom.product_uom_kgm"),
-                }
+                values = {"product_id": product}
+                kg = self.env.ref("uom.product_uom_kgm")
+                # A weight is only a quantity of a product measured by weight
+                if kg._has_common_reference(product.uom_id):
+                    values.update(quantity=parsed["value"], uom_id=kg)
+                return values
         code = parsed.get("code", barcode) if isinstance(parsed, dict) else barcode
         return self._capture_search_barcode(code)
 
@@ -135,19 +144,24 @@ class StockCaptureDocument(models.AbstractModel):
             return False
         return isinstance(nomenclature.parse_barcode(barcode), list)
 
-    def _capture_gs1_values(self, item):
-        """Values read by a GS1 element"""
+    def _capture_gs1_values(self, item, values=None):
+        """Values read by a GS1 element.
+
+        :param values: values read by the elements before it, e.g. the product
+            a quantity is of
+        """
         value = item.get("value")
         if item["type"] == "product":
             product = self._capture_search_product(value)
-            return {"product_id": product} if product else {}
+            if product:
+                return {"product_id": product}
+            # The GTIN of a packaging of the product
+            packaging = self._capture_search_packaging(value)
+            return self._capture_packaging_values(packaging) if packaging else {}
         if item["type"] == "lot":
             return {"lot_name": value}
         if item["type"] == "quantity":
-            values = {"quantity": value}
-            if item["rule"].associated_uom_id:
-                values["uom_id"] = item["rule"].associated_uom_id
-            return values
+            return self._capture_gs1_quantity_values(item, values or {})
         if item["type"] in ("package", "location"):
             return self._capture_search_barcode(item["string_value"])
         if item["type"] == "location_dest":
@@ -157,15 +171,55 @@ class StockCaptureDocument(models.AbstractModel):
             return {item["type"]: value}
         return {}
 
-    def _capture_search_product(self, code):
+    def _capture_gs1_quantity_values(self, item, values):
+        """Quantity of a GS1 measure or count element, in a unit of the product
+        read.
+
+        A count of items (AI 30, 37) read with a packaging counts packagings,
+        and a measure in a unit without a common reference with the one of the
+        product (a weight of a product by units) is not a quantity of it.
+        """
+        uom = item["rule"].associated_uom_id
+        if not uom or (
+            values.get("packaging_id") and uom == self.env.ref("uom.product_uom_unit")
+        ):
+            return {"quantity": item["value"]}
+        product = values.get("product_id")
+        if product and not uom._has_common_reference(product.uom_id):
+            return {}
+        return {"quantity": item["value"], "uom_id": uom}
+
+    def _capture_gtin_codes(self, code):
+        """Barcodes a GTIN can be stored as"""
         codes = [code]
         # GTIN-14 of a product with an EAN-13 barcode
         if len(code) == 14 and code.startswith("0"):
             codes.append(code[1:])
-        return self.env["product.product"].search([("barcode", "in", codes)], limit=1)
+        return codes
+
+    def _capture_search_product(self, code):
+        return self.env["product.product"].search(
+            [("barcode", "in", self._capture_gtin_codes(code))], limit=1
+        )
 
     def _capture_search_packaging(self, code):
-        return self.env["product.uom"].search([("barcode", "=", code)], limit=1)
+        return self.env["product.uom"].search(
+            [("barcode", "in", self._capture_gtin_codes(code))], limit=1
+        )
+
+    def _capture_packaging_values(self, packaging):
+        """Values read by the barcode of a packaging: one packaging"""
+        return {
+            "product_id": packaging.product_id,
+            "packaging_id": packaging,
+            "uom_id": packaging.uom_id,
+            "quantity": 1.0,
+        }
+
+    def _capture_search_lot(self, name, product):
+        return self.env["stock.lot"].search(
+            [("name", "=", name), ("product_id", "=", product.id)], limit=1
+        )
 
     def _capture_search_location(self, code):
         return self.env["stock.location"].search(
@@ -191,12 +245,7 @@ class StockCaptureDocument(models.AbstractModel):
             return {"product_id": product}
         packaging = self._capture_search_packaging(code)
         if packaging:
-            return {
-                "product_id": packaging.product_id,
-                "packaging_id": packaging,
-                "uom_id": packaging.uom_id,
-                "quantity": 1.0,
-            }
+            return self._capture_packaging_values(packaging)
         lot = self.env["stock.lot"].search(
             [
                 ("name", "=", code),

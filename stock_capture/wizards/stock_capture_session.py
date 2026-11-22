@@ -396,6 +396,9 @@ class StockCaptureSession(models.TransientModel):
         self._capture_message(self.env._("OK"), "success")
         if self._capture_read_parsed():
             return self._capture_after_read()
+        if self.message_type == "danger":
+            # The barcode was interpreted but cannot be read, e.g. its lot
+            return False
         options = self.profile_id.field_ids.filtered(
             lambda f: f.to_scan and f.step == self.step
         )
@@ -467,16 +470,32 @@ class StockCaptureSession(models.TransientModel):
             self.packaging_id = values["packaging_id"]
         if values.get("lot_id"):
             self.lot_id = values["lot_id"]
-        elif values.get("lot_name"):
-            lot = self._capture_lot()
-            if lot:
-                self.lot_id = lot
-            else:
-                self.lot_name = values["lot_name"]
-        if values.get("uom_id"):
-            self.uom_id = values["uom_id"]
-        if values.get("quantity"):
-            self.quantity = values["quantity"]
+            self.lot_name = values.get("lot_name", False)
+        elif values.get("lot_name") and self.product_id.tracking:
+            # The lot of the barcode replaces the one proposed by the removal
+            # strategy or read before
+            self.lot_name = values["lot_name"]
+            self.lot_id = self._capture_lot()
+            if not self.lot_id and not self._capture_can_create_lot():
+                return self._capture_fail(
+                    self.env._(
+                        "Lot %(lot)s of %(product)s not found",
+                        lot=values["lot_name"],
+                        product=self.product_id.display_name,
+                    )
+                )
+        uom = values.get("uom_id")
+        # A measure of another kind than the unit of the product, e.g. a weight
+        # of a product by units, is not a quantity of it
+        if not (
+            uom
+            and self.product_id
+            and not uom._has_common_reference(self.product_id.uom_id)
+        ):
+            if uom:
+                self.uom_id = uom
+            if values.get("quantity"):
+                self.quantity = values["quantity"]
         for field_name in ("location_id", "location_dest_id", "result_package_id"):
             if values.get(field_name):
                 self[field_name] = values[field_name]
