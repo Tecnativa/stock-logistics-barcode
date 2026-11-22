@@ -183,6 +183,27 @@ class StockMove(models.Model):
             cancel_backorder=cancel_backorder
         )
 
+    def _capture_new_package_choice(self):
+        """Choice a capture screen offers the user to put the quantity captured
+        on this move in a new package of its own, e.g. a toggle per product on
+        the weighing screen. Modules providing new packages per capture extend
+        it, e.g. ``stock_capture_package``.
+
+        :return: ``None`` when there is no choice to offer, otherwise the
+            choice remembered for the product
+        """
+        self.ensure_one()
+
+    def _capture_choose_new_package(self, new_package):
+        """Apply the choice of the user offered by
+        :meth:`_capture_new_package_choice` to the next capture on this move,
+        remembering it for the product.
+
+        :return: the new package to give as ``result_package`` to the capture,
+            or ``None`` to capture as without the choice
+        """
+        self.ensure_one()
+
     def _capture_quantity(self, quantity, uom=None, **characteristics):
         """Record a quantity captured by the user (read or weighed) on the move.
 

@@ -14,4 +14,9 @@ A characteristic left as `None` matches any reserved line, while an empty record
 
 The destination package of a capture can be decided by other modules extending `stock.picking.type._capture_result_package(result_package, location_dest)`, e.g. `stock_capture_package` creates a new package for each capture.
 
+Screens that capture on the operations themselves, as the weighing screen does, use these hooks, which do nothing until a module such as `stock_capture_package` extends them:
+
+- `stock.move._capture_new_package_choice()`, the choice to offer the user to put the next capture on the move in a new package (`None` when there is none), and `stock.move._capture_choose_new_package(new_package)`, which applies and remembers it and returns the package to capture into.
+- `stock.move.line._capture_package_label_action()`, the action printing the labels of the destination packages of the captured lines.
+
 Installed on a database migrated from 18.0, the quantities read on pending detailed operations (`qty_picked` of `stock_move_line_qty_picked`) and the backorder decisions of `stock_barcodes` are captured.

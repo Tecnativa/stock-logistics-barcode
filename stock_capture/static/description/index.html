@@ -506,6 +506,18 @@ capture lines of its own, e.g. one per weighing to label it.</p>
 extending
 <tt class="docutils literal">stock.picking.type._capture_result_package(result_package, location_dest)</tt>,
 e.g. <tt class="docutils literal">stock_capture_package</tt> creates a new package for each capture.</p>
+<p>Screens that capture on the operations themselves, as the weighing
+screen does, use these hooks, which do nothing until a module such as
+<tt class="docutils literal">stock_capture_package</tt> extends them:</p>
+<ul class="simple">
+<li><tt class="docutils literal">stock.move._capture_new_package_choice()</tt>, the choice to offer the
+user to put the next capture on the move in a new package (<tt class="docutils literal">None</tt>
+when there is none), and
+<tt class="docutils literal">stock.move._capture_choose_new_package(new_package)</tt>, which applies
+and remembers it and returns the package to capture into.</li>
+<li><tt class="docutils literal">stock.move.line._capture_package_label_action()</tt>, the action
+printing the labels of the destination packages of the captured lines.</li>
+</ul>
 <p>Installed on a database migrated from 18.0, the quantities read on
 pending detailed operations (<tt class="docutils literal">qty_picked</tt> of
 <tt class="docutils literal">stock_move_line_qty_picked</tt>) and the backorder decisions of

@@ -261,6 +261,17 @@ class StockMoveLine(models.Model):
         self.quantity = quantity
         return self
 
+    def _capture_package_label_action(self):
+        """Action printing the labels of the destination packages of these
+        lines, for the screens that capture on the operations themselves
+        instead of through a capture screen session, e.g. the weighing screen.
+        Modules creating packages on capture extend it, e.g.
+        ``stock_capture_package``.
+
+        :return: the report action, or ``False`` when there is nothing to print
+        """
+        return False
+
     # Cards of the capture screens
 
     def _capture_card_lines(self):
