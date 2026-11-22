@@ -1618,6 +1618,7 @@ class StockCaptureSession(models.TransientModel):
     def action_new_packaging(self):
         """Register the barcode of a packaging of the product read"""
         self.ensure_one()
+        self.env["stock.capture.new.packaging"]._capture_check_access()
         wizard = self.env["stock.capture.new.packaging"].create(
             {"session_id": self.id, "product_id": self.product_id.id}
         )

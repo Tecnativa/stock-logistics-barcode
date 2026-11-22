@@ -118,6 +118,9 @@ items (AI 30, 37) or a measure (e.g. a weight) is the quantity only when
 its unit has the same reference as the unit of the product, and a count
 read with a packaging counts packagings.
 
+Packaging barcodes are registered from the screens by inventory
+administrators.
+
 The system parameter ``stock_capture.limit_product_qty`` (999999 by
 default) rejects absurd quantities, e.g. a barcode read into the
 quantity field.

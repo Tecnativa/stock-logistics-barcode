@@ -1,7 +1,7 @@
 # Copyright 2026 Tecnativa - Carlos Dauden
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
 from odoo import api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 
 
 class StockCaptureNewPackaging(models.TransientModel):
@@ -28,17 +28,39 @@ class StockCaptureNewPackaging(models.TransientModel):
         for wizard in self:
             wizard.allowed_uom_ids = wizard.product_id._get_available_uoms()
 
+    @api.model
+    def _capture_check_access(self):
+        """Packagings are registered from a capture screen by inventory
+        administrators, as in the product form by product managers"""
+        if not (
+            self.env.user.has_group("stock.group_stock_manager")
+            or self.env["product.uom"].has_access("create")
+        ):
+            raise AccessError(
+                self.env._(
+                    "Only inventory administrators can register the barcode of "
+                    "a packaging"
+                )
+            )
+
     def action_confirm(self):
         """Create the packaging and use it on the screen"""
         self.ensure_one()
         if not self.uom_id or not self.barcode:
             raise UserError(self.env._("Set the unit and the barcode of the packaging"))
-        packaging = self.env["product.uom"].create(
-            {
-                "product_id": self.product_id.id,
-                "uom_id": self.uom_id.id,
-                "barcode": self.barcode,
-            }
+        self._capture_check_access()
+        self.product_id.check_access("read")
+        # Odoo lets only product managers create packagings
+        packaging = (
+            self.env["product.uom"]
+            .sudo()
+            .create(
+                {
+                    "product_id": self.product_id.id,
+                    "uom_id": self.uom_id.id,
+                    "barcode": self.barcode,
+                }
+            )
         )
         self.session_id.write(
             {"packaging_id": packaging.id, "uom_id": self.uom_id.id, "quantity": 1.0}

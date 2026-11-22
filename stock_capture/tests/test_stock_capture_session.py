@@ -1,7 +1,7 @@
 # Copyright 2026 Tecnativa - Carlos Dauden
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
 from odoo import Command
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
 from ..hooks import _capture_read_quantities
@@ -1026,6 +1026,35 @@ class TestStockCaptureSession(TransactionCase):
         action = session.action_validate()
         self.assertEqual(action["res_model"], "stock.put.in.pack")
         self.assertEqual(picking.state, "assigned")
+
+    def test_new_packaging_access(self):
+        """Inventory administrators register packagings from the screen,
+        operators cannot"""
+        pack = self.env["uom.uom"].create(
+            {"name": "Pack of 4", "relative_factor": 4, "relative_uom_id": self.unit.id}
+        )
+        self.env.ref("base.group_user").implied_ids |= self.env.ref("uom.group_uom")
+        self.product.uom_ids = pack
+        manager = new_test_user(
+            self.env, login="capture_pack_manager", groups="stock.group_stock_manager"
+        )
+        operator = new_test_user(
+            self.env, login="capture_pack_operator", groups="stock.group_stock_user"
+        )
+        picking = self._create_delivery(self.product)
+        session = self._open_as(picking, manager)
+        session.product_id = self.product
+        action = session.action_new_packaging()
+        wizard = (
+            self.env[action["res_model"]].with_user(manager).browse(action["res_id"])
+        )
+        wizard.write({"uom_id": pack.id, "barcode": "CAPTURE-PACK4"})
+        wizard.action_confirm()
+        self.assertEqual(session.packaging_id.barcode, "CAPTURE-PACK4")
+        session = self._open_as(picking, operator)
+        session.product_id = self.product
+        with self.assertRaises(AccessError):
+            session.action_new_packaging()
 
     def test_batch_put_in_pack_button(self):
         """The put in pack button of a batch screen packs what was captured"""
