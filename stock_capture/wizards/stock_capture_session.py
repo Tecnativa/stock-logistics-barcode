@@ -450,12 +450,21 @@ class StockCaptureSession(models.TransientModel):
         if not isinstance(parsed, list) and not is_weight:
             return False
         values = document._capture_parse_barcode(self.barcode)
-        if not values.get("product_id") and not is_weight:
-            # GS1 barcodes of a location or package follow the steps
-            if values.get("location_id") and not self._capture_read_values(values):
-                return False
-            return bool(values) and self._capture_read_values(values)
-        return self._capture_read_values(values)
+        if values or is_weight:
+            return self._capture_read_values(values)
+        # A GS1 location or package the document does not know as its own,
+        # e.g. the location (AI 414) of a destination, is read by the steps
+        identifier = next(
+            (
+                item["string_value"]
+                for item in parsed
+                if item["type"] in ("location", "package")
+            ),
+            False,
+        )
+        if identifier:
+            self.barcode = identifier
+        return False
 
     def _capture_read_values(self, values):
         """Fill the session with the values read by a barcode"""

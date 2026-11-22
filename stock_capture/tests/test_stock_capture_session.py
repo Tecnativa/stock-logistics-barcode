@@ -972,3 +972,37 @@ class TestStockCaptureSession(TransactionCase):
         result = self._scan(self._open(picking), "01012345678901283102001250")
         self.assertEqual(result["message_type"], "success")
         self.assertEqual(self._move(picking, self.product).captured_quantity, 1)
+
+    def test_scan_gs1_location_of_destination(self):
+        """The GS1 location (AI 414) of a destination is read on its step"""
+        self._gs1()
+        bin_location = self.env["stock.location"].create(
+            {
+                "name": "GLN bin",
+                "barcode": "8412345000010",
+                "location_id": self.stock_location.id,
+            }
+        )
+        picking = self.env["stock.picking"].create(
+            {
+                "picking_type_id": self.picking_type_in.id,
+                "location_id": self.supplier_location.id,
+                "location_dest_id": self.stock_location.id,
+                "move_ids": [
+                    Command.create(
+                        {
+                            "product_id": self.product.id,
+                            "product_uom_qty": 5,
+                            "location_id": self.supplier_location.id,
+                            "location_dest_id": self.stock_location.id,
+                        }
+                    )
+                ],
+            }
+        )
+        picking.action_confirm()
+        session = self._open(
+            picking, self.env.ref("stock_capture.stock_capture_profile_receipt")
+        )
+        self._scan(session, "4148412345000010")
+        self.assertEqual(session.location_dest_id, bin_location)
