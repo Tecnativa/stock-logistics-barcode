@@ -4,6 +4,7 @@ import {
     Component,
     onMounted,
     onPatched,
+    status,
     useListener,
     usePlugin,
     useProps,
@@ -142,11 +143,26 @@ export class StockBarcodesReader extends Component {
             barcode,
         ]);
         if (result.action) {
-            await this.action.doAction(result.action);
+            // An action that leaves the screen open, e.g. a label printed or
+            // a dialog closed, shows what the reading did once it is done
+            await this.action.doAction(result.action, {
+                onClose: (closeInfo) => this.reloadAfterAction(closeInfo),
+            });
             return;
         }
+        await this.reload();
+    }
+
+    async reload() {
         await this.record.load();
         this.giveFeedback();
+    }
+
+    reloadAfterAction(closeInfo) {
+        if (status(this) === "destroyed" || closeInfo?.noReload) {
+            return;
+        }
+        return this.reload();
     }
 
     /** Play the sound, show the notification and focus the field asked by the
