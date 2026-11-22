@@ -121,6 +121,9 @@ read with a packaging counts packagings.
 Packaging barcodes are registered from the screens by inventory
 administrators.
 
+A package containing packages (e.g. a pallet) read in the source
+location is read with its content.
+
 The system parameter ``stock_capture.limit_product_qty`` (999999 by
 default) rejects absurd quantities, e.g. a barcode read into the
 quantity field.

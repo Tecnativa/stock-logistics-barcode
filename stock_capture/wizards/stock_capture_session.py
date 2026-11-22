@@ -673,7 +673,8 @@ class StockCaptureSession(models.TransientModel):
         return self._capture_read_package(package)
 
     def _capture_read_package(self, package):
-        domain = [("package_id", "=", package.id), ("quantity", ">", 0)]
+        # A container (e.g. a pallet) is read with the packages it contains
+        domain = [("package_id", "child_of", package.id), ("quantity", ">", 0)]
         if self.profile_id._get_field("location_id").forced and self.location_id:
             domain.append(("location_id", "=", self.location_id.id))
         if self.owner_id:
@@ -914,7 +915,7 @@ class StockCaptureSession(models.TransientModel):
             and not result_package
             and self.product_id.uom_id.compare(
                 sum(
-                    self.package_id.quant_ids.filtered(
+                    self.package_id.contained_quant_ids.filtered(
                         lambda q: (
                             q.product_id == self.product_id
                             and (not self.lot_id or q.lot_id == self.lot_id)

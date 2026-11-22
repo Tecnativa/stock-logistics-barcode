@@ -269,7 +269,8 @@ class StockCaptureDocument(models.AbstractModel):
             return {"lot_id": lot, "product_id": lot.product_id}
         package = self._capture_search_package(code)
         if package:
-            if package.quant_ids.filtered(
+            # The content of a container is in the packages it contains
+            if package.contained_quant_ids.filtered(
                 lambda quant: self._capture_in_source_location(quant.location_id)
             ):
                 return {"package_content": package}

@@ -1080,6 +1080,30 @@ class TestStockCaptureSession(TransactionCase):
             self.delivery_profile.field_ids.mapped("name"),
         )
 
+    def test_scan_container_package(self):
+        """A package containing packages (e.g. a pallet) read in the source is
+        read with its content"""
+        pallet = self.env["stock.package"].create({"name": "SCAN-PALLET"})
+        package = self.env["stock.package"].create(
+            {"name": "SCAN-PALLET-BOX", "parent_package_id": pallet.id}
+        )
+        self.env["stock.quant"]._update_available_quantity(
+            self.product, self.stock_location, 4, package_id=package
+        )
+        profile = self._create_profile(
+            [
+                (1, "location_id", "required filled_default"),
+                (2, "package_id", "to_scan clean_after_done"),
+                (2, "product_id", "to_scan required clean_after_done"),
+                (3, "quantity", "required clean_after_done"),
+            ]
+        )
+        picking = self._create_delivery(self.product)
+        self._scan(self._open(picking, profile), "SCAN-PALLET")
+        line = picking.move_line_ids.filtered("picked")
+        self.assertEqual(line.package_id, package)
+        self.assertEqual(line.quantity, 4)
+
     def test_scan_gs1_location_of_destination(self):
         """The GS1 location (AI 414) of a destination is read on its step"""
         self._gs1()
