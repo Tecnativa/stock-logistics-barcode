@@ -502,6 +502,11 @@ quantity captured on a given line, e.g. a weight recorded on it</li>
 empty recordset matches the lines without it. Captures add to the picked
 line of the same goods unless <tt class="docutils literal">merge=False</tt> is given, which gives each
 capture lines of its own, e.g. one per weighing to label it.</p>
+<p>A tracked product captured without a lot waits for it on the capture
+screens unless the document says it gets one automatically, extending
+<tt class="docutils literal">stock.capture.document._capture_lot_automatic(product)</tt>, e.g.
+<tt class="docutils literal">stock_capture_auto_create_lot</tt> gives it a lot from the lot sequence
+when the operation type and the product create lots automatically.</p>
 <p>The destination package of a capture can be decided by other modules
 extending
 <tt class="docutils literal">stock.picking.type._capture_result_package(result_package, location_dest)</tt>,

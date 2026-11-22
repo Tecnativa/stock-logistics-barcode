@@ -12,6 +12,8 @@ Other modules capture quantities through the engine:
 
 A characteristic left as `None` matches any reserved line, while an empty recordset matches the lines without it. Captures add to the picked line of the same goods unless `merge=False` is given, which gives each capture lines of its own, e.g. one per weighing to label it.
 
+A tracked product captured without a lot waits for it on the capture screens unless the document says it gets one automatically, extending `stock.capture.document._capture_lot_automatic(product)`, e.g. `stock_capture_auto_create_lot` gives it a lot from the lot sequence when the operation type and the product create lots automatically.
+
 The destination package of a capture can be decided by other modules extending `stock.picking.type._capture_result_package(result_package, location_dest)`, e.g. `stock_capture_package` creates a new package for each capture.
 
 Screens that capture on the operations themselves, as the weighing screen does, use these hooks, which do nothing until a module such as `stock_capture_package` extends them:

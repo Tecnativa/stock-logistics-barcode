@@ -61,6 +61,12 @@ class StockCaptureDocument(models.AbstractModel):
         """Whether a lot name read for the product creates the lot"""
         return False
 
+    def _capture_lot_automatic(self, product):
+        """Whether the product gets its lot automatically when it is captured
+        without one, so the screens do not wait for it, e.g. from the lot
+        sequence with ``stock_capture_auto_create_lot``"""
+        return False
+
     def _capture_done_action(self, session):
         """Action once the document is validated from a screen, ``False`` for
         the default one of the screen"""

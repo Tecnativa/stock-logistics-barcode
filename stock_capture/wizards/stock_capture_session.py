@@ -295,15 +295,24 @@ class StockCaptureSession(models.TransientModel):
     # Steps
 
     def _capture_lot_required(self):
-        return self.product_id.tracking and not (
-            self.lot_id or (self.lot_name and self._capture_can_create_lot())
+        return (
+            self.product_id.tracking
+            and not (self.lot_id or (self.lot_name and self._capture_can_create_lot()))
+            and not self._capture_lot_automatic()
         )
+
+    def _capture_lot_automatic(self):
+        """The product read gets its lot when captured, the screen does not
+        wait for it"""
+        return self._capture_document()._capture_lot_automatic(self.product_id)
 
     def _capture_field_empty(self, field):
         if field.field_name in ("lot_id", "lot_name"):
             if not self.product_id.tracking or self.profile_id.auto_lot:
                 return False
-            return not (self.lot_id or self.lot_name)
+            if self.lot_id or self.lot_name:
+                return False
+            return not self._capture_lot_automatic()
         return not self[field.field_name]
 
     def _capture_step_names(self):
@@ -975,7 +984,12 @@ class StockCaptureSession(models.TransientModel):
             return self._capture_fail(self.env._("Waiting location"), "info")
         if not self.product_id:
             return self._capture_fail(self.env._("Waiting product"), "info")
-        if self.product_id.tracking and not self.lot_id and not self.lot_name:
+        if (
+            self.product_id.tracking
+            and not self.lot_id
+            and not self.lot_name
+            and not self._capture_lot_automatic()
+        ):
             return self._capture_fail(self.env._("Waiting lot"), "info")
         if not self.quantity and self.capture_kind != "inventory":
             return self._capture_fail(self.env._("Waiting quantities"), "info")
