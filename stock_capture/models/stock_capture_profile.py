@@ -212,7 +212,8 @@ class StockCaptureProfileField(models.Model):
     _order = "step, sequence, id"
 
     sequence = fields.Integer(default=100)
-    name = fields.Char(required=True, translate=True)
+    # A copied profile keeps the names its screens show
+    name = fields.Char(required=True, translate=True, copy=True)
     profile_id = fields.Many2one(
         comodel_name="stock.capture.profile", required=True, ondelete="cascade"
     )

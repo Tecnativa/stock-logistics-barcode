@@ -1073,6 +1073,13 @@ class TestStockCaptureSession(TransactionCase):
         with self.assertRaises(UserError):
             self._open(self.picking_type_out).action_put_in_pack()
 
+    def test_copy_profile_keeps_step_names(self):
+        profile = self.delivery_profile.copy()
+        self.assertEqual(
+            profile.field_ids.mapped("name"),
+            self.delivery_profile.field_ids.mapped("name"),
+        )
+
     def test_scan_gs1_location_of_destination(self):
         """The GS1 location (AI 414) of a destination is read on its step"""
         self._gs1()
