@@ -160,8 +160,13 @@ class StockPicking(models.Model):
         return context
 
     def _capture_put_in_pack(self):
-        """Put in pack the transfers whose profile asks for it, when nothing
-        is packed"""
+        """Put in pack each transfer whose profile asks for it, when nothing
+        is packed.
+
+        :return: the action Odoo returns instead of packing a transfer (e.g.
+            to choose the package type or one destination), ``False`` when
+            they are packed
+        """
         to_pack = self.filtered(
             lambda picking: (
                 picking.picking_type_id._capture_profile().auto_put_in_pack
@@ -169,11 +174,19 @@ class StockPicking(models.Model):
                 and not picking.move_line_ids.result_package_id
             )
         )
-        if to_pack:
-            to_pack.action_put_in_pack()
+        for picking in to_pack:
+            result = picking.action_put_in_pack()
+            if isinstance(result, dict) and not picking.move_line_ids.result_package_id:
+                return result
+        return False
+
+    def _capture_put_in_pack_action(self, session):
+        return self.action_put_in_pack()
 
     def _capture_validate(self, session):
-        self._capture_put_in_pack()
+        action = self._capture_put_in_pack()
+        if action:
+            return action
         return self.with_context(
             **self._capture_validate_context(session)
         ).button_validate()

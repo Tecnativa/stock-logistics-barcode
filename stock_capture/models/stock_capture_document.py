@@ -1,6 +1,7 @@
 # Copyright 2026 Tecnativa - Carlos Dauden
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
 from odoo import models
+from odoo.exceptions import UserError
 from odoo.tools.misc import formatLang
 
 
@@ -71,6 +72,17 @@ class StockCaptureDocument(models.AbstractModel):
         :return: the action to execute
         """
         return False
+
+    def _capture_put_in_pack_action(self, session):
+        """Put in pack what the screen captured on the document.
+
+        :return: the action to execute, e.g. to choose the package type
+        """
+        raise UserError(
+            self.env._(
+                "%(document)s has nothing to put in pack", document=self.display_name
+            )
+        )
 
     def _capture_document_for(self, session):
         """Document the reading of the session applies to, e.g. the transfer

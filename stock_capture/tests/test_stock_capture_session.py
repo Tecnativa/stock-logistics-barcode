@@ -904,6 +904,10 @@ class TestStockCaptureSession(TransactionCase):
         )
         return lot
 
+    def _open_as(self, document, user, profile=None):
+        """Open the capture screen as the user"""
+        return self._open(document.with_user(user), profile).with_user(user)
+
     def test_scan_gs1_lot_replaces_removal_lot(self):
         """The lot of a GS1 label is captured, not the one the screen proposed
         by removal strategy"""
@@ -972,6 +976,73 @@ class TestStockCaptureSession(TransactionCase):
         result = self._scan(self._open(picking), "01012345678901283102001250")
         self.assertEqual(result["message_type"], "success")
         self.assertEqual(self._move(picking, self.product).captured_quantity, 1)
+
+    def test_batch_auto_put_in_pack(self):
+        """Each transfer of a batch validated from its screen is put in its own
+        package"""
+        user = new_test_user(
+            self.env,
+            login="capture_batch_packer",
+            groups="stock.group_stock_user,stock.group_tracking_lot",
+        )
+        self.picking_type_out.capture_profile_id = self.delivery_profile.copy(
+            {"auto_put_in_pack": True}
+        )
+        picking1 = self._create_delivery(self.product, quantity=1)
+        picking2 = self._create_delivery(self.product2, quantity=1)
+        batch = self.env["stock.picking.batch"].create(
+            {"picking_ids": [Command.set((picking1 | picking2).ids)]}
+        )
+        batch.action_confirm()
+        session = self._open_as(batch, user)
+        self._scan(session, "1234567890128", "CAPTURE-P2")
+        session.action_validate()
+        self.assertEqual(batch.state, "done")
+        package1 = picking1.move_line_ids.result_package_id
+        package2 = picking2.move_line_ids.result_package_id
+        self.assertTrue(package1)
+        self.assertTrue(package2)
+        self.assertNotEqual(package1, package2)
+
+    def test_auto_put_in_pack_asks_package_type(self):
+        """When Odoo asks for the package type, the transfer is not validated
+        without package"""
+        user = new_test_user(
+            self.env,
+            login="capture_type_packer",
+            groups="stock.group_stock_user,stock.group_tracking_lot",
+        )
+        self.picking_type_out.write(
+            {
+                "capture_profile_id": self.delivery_profile.copy(
+                    {"auto_put_in_pack": True}
+                ).id,
+                "set_package_type": True,
+            }
+        )
+        picking = self._create_delivery(self.product, quantity=1)
+        session = self._open_as(picking, user)
+        self._scan(session, "1234567890128")
+        action = session.action_validate()
+        self.assertEqual(action["res_model"], "stock.put.in.pack")
+        self.assertEqual(picking.state, "assigned")
+
+    def test_batch_put_in_pack_button(self):
+        """The put in pack button of a batch screen packs what was captured"""
+        picking1 = self._create_delivery(self.product, quantity=2)
+        picking2 = self._create_delivery(self.product2, quantity=1)
+        batch = self.env["stock.picking.batch"].create(
+            {"picking_ids": [Command.set((picking1 | picking2).ids)]}
+        )
+        batch.action_confirm()
+        session = self._open(batch)
+        self._scan(session, "1234567890128")
+        session.action_put_in_pack()
+        line = picking1.move_line_ids.filtered("picked")
+        self.assertTrue(line.result_package_id)
+        self.assertFalse(picking2.move_line_ids.result_package_id)
+        with self.assertRaises(UserError):
+            self._open(self.picking_type_out).action_put_in_pack()
 
     def test_scan_gs1_location_of_destination(self):
         """The GS1 location (AI 414) of a destination is read on its step"""

@@ -1552,10 +1552,9 @@ class StockCaptureSession(models.TransientModel):
         return self._capture_document().get_record_default_action()
 
     def action_put_in_pack(self):
-        document = self._capture_document()
-        if document._name == "stock.picking":
-            return document.action_put_in_pack()
-        return True
+        self.ensure_one()
+        result = self._capture_document()._capture_put_in_pack_action(self)
+        return result if isinstance(result, dict) else True
 
     def action_validate(self):
         self.ensure_one()

@@ -32,11 +32,16 @@ class StockPickingBatch(models.Model):
     def _capture_can_validate(self):
         return self.state == "in_progress"
 
+    def _capture_put_in_pack_action(self, session):
+        return self.action_put_in_pack()
+
     def _capture_validate(self, session):
         pickings = self.picking_ids.filtered(
             lambda p: p.state not in ("done", "cancel")
         )
-        pickings._capture_put_in_pack()
+        action = pickings._capture_put_in_pack()
+        if action:
+            return action
         return self.with_context(
             **pickings._capture_validate_context(session)
         ).action_done()
