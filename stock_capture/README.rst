@@ -73,6 +73,12 @@ so reading less than reserved does not release the rest:
 When the transfer is validated, Odoo drops the unpicked lines, as it
 does with any transfer.
 
+This module can't be installed together with
+``stock_move_line_qty_picked``, which keeps the picked quantity in a
+field of its own and moves it on validation instead of the captured one.
+The quantities it holds are captured when upgrading from a version using
+it; uninstall it once this module is installed.
+
 .. IMPORTANT::
    This is an alpha version, the data model and design can change at any time without warning.
    Only for development or testing purpose, do not use in production.

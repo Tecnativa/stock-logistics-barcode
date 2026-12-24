@@ -1,6 +1,7 @@
 # Copyright 2026 Tecnativa - Carlos Dauden
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 CAPTURE_PLACE_FIELDS = (
     "location_id",
@@ -28,6 +29,24 @@ class StockMoveLine(models.Model):
         digits="Product Unit",
         help="Quantity of the card left to capture, in the unit of the product",
     )
+
+    def init(self):
+        """Refuse the installation with ``stock_move_line_qty_picked``, whichever
+        comes first: it moves its own picked quantity on validation instead of the
+        one captured. The manifest key ``excludes`` would also refuse the upgrade
+        of the databases having that module from previous versions, which keep it
+        installed, without code, until this one reads its quantities."""
+        res = super().init()
+        field = self._fields.get("qty_picked")
+        if field and "stock_move_line_qty_picked" in field._modules:
+            raise UserError(
+                self.env._(
+                    "Stock Capture is not compatible with the module "
+                    "stock_move_line_qty_picked: the quantities captured would not "
+                    "be the ones moved."
+                )
+            )
+        return res
 
     @api.depends("quantity", "picked")
     @api.depends_context("capture_session_id")

@@ -411,6 +411,11 @@ transfer is validated.</li>
 </ul>
 <p>When the transfer is validated, Odoo drops the unpicked lines, as it
 does with any transfer.</p>
+<p>This module can’t be installed together with
+<tt class="docutils literal">stock_move_line_qty_picked</tt>, which keeps the picked quantity in a
+field of its own and moves it on validation instead of the captured one.
+The quantities it holds are captured when upgrading from a version using
+it; uninstall it once this module is installed.</p>
 <div class="admonition important">
 <p class="first admonition-title">Important</p>
 <p class="last">This is an alpha version, the data model and design can change at any time without warning.
