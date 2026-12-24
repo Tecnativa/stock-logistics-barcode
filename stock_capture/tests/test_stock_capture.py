@@ -101,6 +101,33 @@ class TestStockCapture(TransactionCase):
         self._validate(picking)
         self.assertEqual(self.product.qty_available, 3.0)
 
+    def test_capture_without_stock_in_a_batch(self):
+        """A quantity captured without stock over the demand, or on a product
+        without demand, is reserved: its transfer is not empty for the batch"""
+        product_over, product_extra = self.env["product.product"].create(
+            [
+                {"name": name, "is_storable": True}
+                for name in ("Captured over the demand", "Captured without demand")
+            ]
+        )
+        picking = self._create_delivery()
+        picking_over = self._create_delivery(product_over, 5.0)
+        picking_extra = self._create_delivery(product_extra, 0.0)
+        self.assertFalse((picking_over | picking_extra).move_line_ids)
+        pickings = picking | picking_over | picking_extra
+        batch = self.env["stock.picking.batch"].create(
+            {"picking_ids": [Command.set(pickings.ids)]}
+        )
+        batch.action_confirm()
+        picking._capture_product(self.product, 10.0)
+        picking_over._capture_product(product_over, 6.0)
+        picking_extra._capture_product(product_extra, 4.0)
+        batch.action_done()
+        self.assertEqual(batch.picking_ids, pickings)
+        self.assertEqual(set(pickings.mapped("state")), {"done"})
+        self.assertEqual(picking_over.move_ids.quantity, 6.0)
+        self.assertEqual(picking_extra.move_ids.quantity, 4.0)
+
     def test_capture_other_lot_takes_reservation(self):
         picking = self._create_delivery(self.product_lot)
         move = picking.move_ids
